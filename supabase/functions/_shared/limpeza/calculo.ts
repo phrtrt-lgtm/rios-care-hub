@@ -13,13 +13,18 @@
 //     nenhuma outra reserva accepted justifica;
 //   - no máximo 2 datas por reserva: passou disso, aborta.
 
-/** Imóveis do escopo, pelo id numérico da Hostex. Mais nada entra. */
+/**
+ * Imóveis do escopo, pelo id numérico da Hostex. Mais nada entra.
+ * A mesma lista está na constraint cleaning_blocks_escopo do banco: mudar aqui
+ * é mudar lá também (migration nova), senão a gravação do registro é recusada.
+ * O nome é só para leitura (o da Hostex); o código nunca decide pelo nome.
+ */
 export const IMOVEIS_LIMPEZA: Readonly<Record<number, string>> = Object.freeze({
   12673095: "CLAUDIA",
   12673096: "CLAUDIO",
   12673098: "CONRADO",
   12673103: "FRANK",
-  12673105: "GIOVANI1",
+  12673105: "GIOVANI", // chamado de GIOVANI1 no pedido original
   12673106: "GIOVANI2",
   12673107: "GIOVANI3",
   12673108: "JORGE",
@@ -33,6 +38,11 @@ export const IMOVEIS_LIMPEZA: Readonly<Record<number, string>> = Object.freeze({
   12673135: "RODRIGO",
   12673140: "ROSE",
   12673141: "VIVIANE",
+  // Incluídos em 2026-11-29 (pedido do gestor).
+  12825345: "JULIANA2",
+  12828975: "LUANABÚZIOS",
+  12841745: "KATIA",
+  12855336: "BRANCO",
 });
 
 export const MAX_DATAS_POR_RESERVA = 2;

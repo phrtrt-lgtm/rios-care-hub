@@ -80,9 +80,14 @@ Deno.test("buffers: véspera do check-in e dia do check-out, nunca check-out + 1
   assert(!b.some((x) => x.date === "2026-11-23"));
 });
 
-Deno.test("o escopo tem exatamente os 18 imóveis", () => {
-  assertEquals(Object.keys(IMOVEIS_LIMPEZA).length, 18);
-  assert(imovelNoEscopo(12673105)); // GIOVANI1
+Deno.test("o escopo tem exatamente os 22 imóveis", () => {
+  assertEquals(Object.keys(IMOVEIS_LIMPEZA).length, 22);
+  assert(imovelNoEscopo(12673105)); // GIOVANI
+  // os quatro incluídos em 2026-11-29
+  assert(imovelNoEscopo(12825345)); // JULIANA2
+  assert(imovelNoEscopo(12828975)); // LUANABÚZIOS
+  assert(imovelNoEscopo(12841745)); // KATIA
+  assert(imovelNoEscopo(12855336)); // BRANCO
   assert(!imovelNoEscopo(12673094));
 });
 
