@@ -3306,6 +3306,7 @@ export type Database = {
           default_commission_percentage: number | null
           fora_da_media_rios: boolean
           id: string
+          melhorias_ficha: Json | null
           mercado_categoria: string | null
           name: string
           notificar_reservas_whatsapp: boolean
@@ -3324,6 +3325,7 @@ export type Database = {
           default_commission_percentage?: number | null
           fora_da_media_rios?: boolean
           id?: string
+          melhorias_ficha?: Json | null
           mercado_categoria?: string | null
           name: string
           notificar_reservas_whatsapp?: boolean
@@ -3342,6 +3344,7 @@ export type Database = {
           default_commission_percentage?: number | null
           fora_da_media_rios?: boolean
           id?: string
+          melhorias_ficha?: Json | null
           mercado_categoria?: string | null
           name?: string
           notificar_reservas_whatsapp?: boolean
@@ -5099,7 +5102,6 @@ export type Database = {
         Args: { p_property_id?: number; p_reservation_code: string }
         Returns: string
       }
-      melhorias_da_ficha: { Args: { p_md: string }; Returns: Json }
       melhorias_imovel: { Args: { p_property_id: string }; Returns: Json }
       minhas_viabilizacoes: {
         Args: never
