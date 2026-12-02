@@ -8,7 +8,7 @@ Plano aprovado pelo gestor em 2026-12-02 (`PLANEJAMENTO.md`). Produzidas no mesm
 
 | Pasta | O que tem |
 |---|---|
-| `audio/` | Narração do Paulo em 13 blocos (`narracao-01a.mp3` … `narracao-11.mp3`), voz clonada "Paulo Henrique Rios" da ElevenLabs, modelo `eleven_v4`. `alternativas/` guarda a segunda tomada de cada bloco. `teste-sotaque/` tem a primeira frase em quatro versões (ver "Pendências"). |
+| `audio/` | Narração do Paulo em 13 blocos (`narracao-01a.mp3` … `narracao-11.mp3`), voz clonada "Paulo Henrique Rios" da ElevenLabs, modelo `eleven_v4` **com o pedido de sotaque carioca** (ver "Sotaque"). `alternativas/` tem a segunda tomada do bloco 08 e o mesmo bloco no `eleven_multilingual_v2`. `mede-chiado.py` mede o "s" de cada gravação. |
 | `cenario/` | `monta.py` monta o apartamento de 2 quartos no Blender a partir da planta da maquete (`motion/maquete/modelos/apto2.py`) e renderiza um guia por câmera em `guias/`. `pintados/` são os mesmos enquadramentos pintados no estilo do filme (cenário limpo, luz quente), mais `mestra-suja.webp` (a sala como o hóspede deixou) e `maquete.webp`. |
 | `quadros/` | Um quadro por take (`take-01.webp` … `take-32.webp`, 1792×1008). É a imagem inicial de cada take para a IA de vídeo. |
 | `animatic/` | `monta.py` junta quadros, narração, legendas e as interfaces em rascunho e grava `../animatic.mp4`. `linha-do-tempo.txt` sai do mesmo script, com o tempo de cada take. |
@@ -24,8 +24,8 @@ python3 motion/video-limpeza/animatic/monta.py                                # 
 ```
 
 O animatic lê a duração real de cada áudio: trocar um `narracao-NN.mp3` e rodar de novo já
-reposiciona os cortes e as legendas. Cabe em 90 s com 0,2 s de respiro entre blocos; a narração
-sozinha soma 82,9 s, então quase não há folga.
+reposiciona os cortes e as legendas. A narração soma 79,4 s; com 0,45 s de respiro entre blocos
+(`PAUSA` no script) o vídeo fecha em 89,7 s.
 
 Quadros: GPT Image (`gpt-image-2.6-sunburst`, `quality: high`, `/v1/images/edits`), com o cenário
 pintado e as fichas dos personagens como referência. **O tamanho precisa ser múltiplo de 16:
@@ -52,19 +52,34 @@ pintado e as fichas dos personagens como referência. **O tamanho precisa ser m�
   mancha do sofá simplesmente sumiu. O briefing não diz quem resolve os dois.
 - O encanador não tem marca nenhuma na roupa.
 
+## Sotaque (o Paulo é carioca)
+
+A primeira gravação (`eleven_v4` sem pedido de sotaque) saiu com sotaque errado; o gestor avisou
+que isso já tinha acontecido em outra produção. **Toda fala do Paulo começa com
+`[strong carioca accent from Rio de Janeiro]`** (as marcas de tom, como `[warmly]`, vêm depois).
+
+Eu não ouço áudio, então a conferência é por medida: `python3 audio/mede-chiado.py arquivo.mp3`
+lista cada som de "s" com o ponto onde a energia se concentra. No carioca o "s" de fim de sílaba
+(hó**s**pede, depoi**s**, experiência**s**) é chiado e fica entre 2 e 3,5 kHz; o "s" comum (**s**ofá,
+pe**ç**a) fica entre 5,5 e 7 kHz. Na gravação antiga os "s" de fim de sílaba estavam em 5 a 6,5 kHz;
+na nova, em 2,2 a 3,7 kHz, nas duas tomadas do bloco de teste. O `eleven_multilingual_v2` também
+chia sem precisar de pedido, mas fala uns 8% mais devagar (o bloco 08 dá 10,96 s contra 10,08 s).
+O `eleven_v3` com o mesmo pedido ficou irregular. **A medida só cobre o chiado**: o "r" e a
+melodia da fala, quem confirma é o gestor, de ouvido.
+
 ## Pendências
 
-- **Sotaque da narração.** O gestor pediu para corrigir o sotaque do Paulo. Em `audio/teste-sotaque/`
-  há a primeira frase em quatro versões: `0-atual` (eleven_v4), `A` (v4 com
-  `[strong Brazilian Portuguese accent]`), `B` (`eleven_multilingual_v2`) e `C` (v3 com o mesmo
-  pedido). Falta ele escolher; depois os 13 blocos são regravados e o animatic refeito.
-- **Sincronização labial.** O teste com a primeira frase está em `teste-labial/` (ver lá).
+- **O gestor ouvir a narração nova** e dizer se o sotaque está certo (ou forte demais: o pedido é
+  "strong"; a alternativa é o `eleven_multilingual_v2`, em `audio/alternativas/`).
+- **Sincronização labial.** O teste com a primeira frase está em `teste-labial/` (ver lá). Foi feito
+  com a gravação antiga; vale pela técnica.
 - **Etapa 5 (vídeo) depende de saldo.** A Atlas Cloud respondeu `insufficient balance` em
   2026-12-02. O teste labial foi feito pela ElevenLabs (OmniHuman 1.5, 4.033 créditos por 4,2 s).
 
 ## Custos até aqui (2026-12-02)
 
-- ElevenLabs: cerca de 3.100 créditos de narração (13 blocos em duas tomadas, a regravação do
-  bloco 11 e os testes de sotaque) e 4.033 do teste labial.
+- ElevenLabs: cerca de 7.200 créditos de narração (a primeira gravação em duas tomadas, os
+  testes de sotaque e a regravação carioca dos 13 blocos, também em duas tomadas) e 4.033 do
+  teste labial.
 - GPT Image em high: cerca de 50 imagens (fichas, cenários, quadros e as refeitas).
 - Tripo e Atlas: nada nesta etapa.

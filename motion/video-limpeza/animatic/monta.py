@@ -17,7 +17,7 @@ BASE = os.path.dirname(AQUI)
 RAIZ = os.path.abspath(os.path.join(BASE, "..", ".."))
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "animatic.mp4")
 L, A, FPS = 1280, 720, 24
-PAUSA, ABRE, FECHA, SILENCIO = 0.2, 0.2, 1.0, 3.2
+PAUSA, ABRE, FECHA, SILENCIO = 0.45, 0.2, 1.0, 3.2
 
 AZUL, TERRA, BRANCO = (27, 42, 94), (212, 106, 58), (255, 255, 255)
 
