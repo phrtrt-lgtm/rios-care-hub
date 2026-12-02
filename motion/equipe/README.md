@@ -1,7 +1,7 @@
 # Equipe do vídeo de limpeza (personagens novos)
 
 Personagens no estilo do Mini Paulo e da faxineira (`motion/faxineira/`), para o vídeo de
-treinamento da equipe de limpeza. Kaique fechado; Gabriel a um ajuste de fechar.
+treinamento da equipe de limpeza. Kaique e Gabriel fechados em 2026-12-02.
 
 | Personagem | Papel no vídeo | Base |
 |---|---|---|
@@ -30,6 +30,7 @@ como foi feito com a faxineira.
 
 - **Kaique: opção 3, sem boné. Fechado.** Ficha em `kaique/` (`frente`, `esquerda`, `costas`,
   `vistas.jpg`), as duas vistas novas geradas a partir da frente.
-- **Gabriel: opção 4**, "só um pouquinho menos magrelo". Em `opcoes/`: `gabriel-4a` (um pouquinho
-  menos magro) e `gabriel-4b` (um pouco mais cheio), comparados em `folha-gabriel-3a-rodada.jpg`.
-  Falta o gestor dizer qual; depois, ficha em `gabriel/`.
+- **Gabriel: opção 4A** (a 4 "só um pouquinho menos magrelo"). **Fechado.** Ficha em `gabriel/`
+  (`frente`, `esquerda`, `costas`, `vistas.jpg`). Lado e costas foram refeitos uma vez: na
+  primeira tentativa o cabelo saiu volumoso, e ele tem o cabelo ralo. As outras tentativas
+  continuam em `opcoes/`.
