@@ -1,6 +1,6 @@
-# Vídeo de treinamento da limpeza — planejamento para aprovação
+# Vídeo de treinamento da limpeza — planejamento
 
-RIOS Hospedagens · até 1min30 · versão de 2026-12-02 · **nada foi produzido ainda além dos personagens**
+RIOS Hospedagens · até 1min30 · versão de 2026-12-02 · **aprovado pelo gestor em 2026-12-02; as etapas 0 a 4 foram produzidas no mesmo dia (ver `README.md`, que também lista o que mudou em relação a este plano)**
 
 Este documento responde aos nove entregáveis do briefing. No fim estão o que consigo executar
 neste ambiente, o custo estimado e as decisões que dependem de você.

@@ -34,3 +34,15 @@ como foi feito com a faxineira.
   (`frente`, `esquerda`, `costas`, `vistas.jpg`). Lado e costas foram refeitos uma vez: na
   primeira tentativa o cabelo saiu volumoso, e ele tem o cabelo ralo. As outras tentativas
   continuam em `opcoes/`.
+
+## Fichas que faltavam (2026-12-02, para o vídeo)
+
+- `faxineira/` (`frente`, `esquerda`, `costas`): a mesma faxineira de `motion/faxineira/`, **sem o
+  logotipo na polo** (o briefing pede uniforme de limpeza sem logo). É esta a ficha usada no vídeo.
+- `paulo/` (`corpo-inteiro`, `meio-corpo`): o Mini Paulo de sempre, com a polo da RIOS.
+- `encanador/frente.webp`: uns 50 anos, boné e bigode grisalhos, macacão jeans, caixa de
+  ferramentas vermelha e chave de cano. Sem marca nenhuma.
+- `hospedes/familia.webp`: pai, mãe, filha adolescente e filho de uns 10 anos, com quatro malas
+  de bordo (azul-marinho, terracota, azul-claro e laranja). Escolha minha; o briefing só diz "hóspedes".
+
+O que foi feito com elas está em `motion/video-limpeza/README.md`.
