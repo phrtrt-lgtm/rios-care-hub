@@ -8,11 +8,14 @@ treinamento da equipe de limpeza. **Em escolha: nada aqui é definitivo ainda.**
 | Gabriel | gerencia as manutenções (chama o bombeiro) | foto enviada pelo gestor (o de óculos) |
 | Kaique | apoio operacional: troca e reposição de itens | foto enviada pelo gestor (o de boné) |
 
-`opcoes/`: três tentativas de cada um (2026-12-02), frente, corpo inteiro, fundo branco,
+`opcoes/`: três tentativas de cada um (2026-12-02), mais uma segunda rodada do Gabriel, frente, corpo inteiro, fundo branco,
 1024×1536, e as folhas `folha-gabriel.jpg` / `folha-kaique.jpg` para comparar.
 
 - Gabriel 1: lente escura como na foto, cinto de ferramentas. 2: lente transparente, calça cáqui.
   3: lente âmbar clara (olho visível), calça cargo azul com bolsa de ferramentas.
+- Gabriel 4, 5 e 6 (2ª rodada, `folha-gabriel-2a-rodada.jpg`): o gestor disse que ele é bem magrelo, tem o
+  cabelo mais ralinho e é "meio biruta". Mesmas três lentes e roupas das opções 1, 2 e 3, com corpo
+  magro, cabelo fino e liso e cara de palhaço da turma.
 - Kaique 1: boné preto para trás, calça cáqui. 2: boné azul, calça azul e pochete terracota.
   3: sem boné.
 
@@ -22,3 +25,5 @@ mais duas referências de estilo (`public/resumo/paulo-ola.webp` e
 
 Depois da escolha: vistas de lado e de costas, poses por cena e, se for o caso, o modelo 3D,
 como foi feito com a faxineira.
+
+O gestor achou que o Kaique "ficou bom" (falta dizer qual das três).
