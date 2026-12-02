@@ -1,0 +1,24 @@
+# Equipe do vídeo de limpeza (personagens novos)
+
+Personagens no estilo do Mini Paulo e da faxineira (`motion/faxineira/`), para o vídeo de
+treinamento da equipe de limpeza. **Em escolha: nada aqui é definitivo ainda.**
+
+| Personagem | Papel no vídeo | Base |
+|---|---|---|
+| Gabriel | gerencia as manutenções (chama o bombeiro) | foto enviada pelo gestor (o de óculos) |
+| Kaique | apoio operacional: troca e reposição de itens | foto enviada pelo gestor (o de boné) |
+
+`opcoes/`: três tentativas de cada um (2026-12-02), frente, corpo inteiro, fundo branco,
+1024×1536, e as folhas `folha-gabriel.jpg` / `folha-kaique.jpg` para comparar.
+
+- Gabriel 1: lente escura como na foto, cinto de ferramentas. 2: lente transparente, calça cáqui.
+  3: lente âmbar clara (olho visível), calça cargo azul com bolsa de ferramentas.
+- Kaique 1: boné preto para trás, calça cáqui. 2: boné azul, calça azul e pochete terracota.
+  3: sem boné.
+
+Gerados no GPT Image (`gpt-image-2.6-sunburst`, high, `/v1/images/edits`), com a foto da pessoa
+mais duas referências de estilo (`public/resumo/paulo-ola.webp` e
+`motion/faxineira/referencias/frente.webp`). As fotos de origem não ficam no repositório.
+
+Depois da escolha: vistas de lado e de costas, poses por cena e, se for o caso, o modelo 3D,
+como foi feito com a faxineira.
