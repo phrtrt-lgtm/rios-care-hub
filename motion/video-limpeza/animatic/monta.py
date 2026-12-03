@@ -54,6 +54,9 @@ BLOCOS = [
      [("21", 0), ("22", 2.9), ("24", 5.34)]),
     (None, 2.6, [], [("25", 0)]),      # o sofá limpo, só com trilha
     (None, VIRADA, [], [("23", 0)]),   # a sala passa do antes para o depois, só com trilha
+    ("08", 9.72, [("Atenção aos detalhes:", 0.1, 1.55), ("espelho sem marca,", 1.6, 2.84), ("cantinho sem poeira,", 2.86, 4.25),
+                  ("ralo sem cabelo.", 4.28, 5.5), ("Entregue o mais limpo possível:", 5.7, 7.8), ("é no detalhe que o hóspede repara.", 7.8, 9.72)],
+     [("32a", 0), ("32b", 2.84), ("32c", 4.26), ("33", 5.70)]),
     ("09", 6.53, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.9), ("Grave o vídeo de entrega.", 3.04, 6.53)],
      [("26", 0), ("27", 2.95)]),
     ("10", 5.07, [("E então eles chegam.", 0, 1.62), ("Tudo limpo, tudo funcionando, tudo no lugar.", 1.64, 5.07)],

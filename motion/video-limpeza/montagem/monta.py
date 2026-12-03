@@ -8,6 +8,7 @@
 #
 # A linha do tempo é a do animatic: sai da duração real de cada bloco de narração.
 # De cada take de 5 s só entra um trecho: CLIPE diz de que ponto ele começa e em que velocidade.
+import math
 import os
 import subprocess
 import sys
@@ -63,6 +64,10 @@ BLOCOS = [
                    ("o encanador no banheiro,", 3.96, 5.32), ("a higienização no sofá.", 5.36, 6.92)],
      [("21", 0), ("22", 2.9), ("24", 5.34), ("25", 8.9)]),     # 24 e 25 seguem depois da fala, só com trilha (ver RESPIRO)
     (None, VIRADA, [], [("23", 0)]),   # a sala passa do antes para o depois, só com trilha
+    # o capricho: três detalhes em close e o Paulo, na câmera, pedindo o mais limpo possível (pedido do gestor)
+    ("08", 9.72, [("Atenção aos detalhes:", 0.1, 1.55), ("espelho sem marca,", 1.6, 2.84), ("cantinho sem poeira,", 2.86, 4.25),
+                  ("ralo sem cabelo.", 4.28, 5.5), ("Entregue o mais limpo possível:", 5.7, 7.8), ("é no detalhe que o hóspede repara.", 7.8, 9.72)],
+     [("32a", 0), ("32b", 2.84), ("32c", 4.26), ("33", 5.70)]),
     ("09", 4.44, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.85), ("Grave o vídeo de entrega.", 3.0, 4.44)],
      [("26", 0), ("27", 2.95)]),
     ("10", 5.07, [("E então eles chegam.", 0, 1.62), ("Tudo limpo, tudo funcionando, tudo no lugar.", 1.64, 5.07)],
@@ -74,6 +79,7 @@ BLOCOS = [
 RESPIRO = {"04": 0.4,      # a resposta do Kaique
            "07a": 0.6,     # o Gabriel ajeita os óculos, liga e gesticula: o take entra inteiro (pedido do gestor)
            "07b": 4.5,     # a higienização do sofá: a mancha saindo e o sofá limpo
+           "08": 0.3,      # o Paulo sorri no fim da fala
            "09": 0.5}      # ela filmando a sala arrumada
 
 # take: (segundo do clipe em que o trecho começa, velocidade). Sem entrada aqui: (0, 1).
@@ -89,12 +95,13 @@ CLIPE = {
     "31": (0.3, 1.0),       # as cinco estrelas e o toque em Publicar; depois o último quadro fica parado (CONGELA)
     "16": (0.48, 1.0),      # o "Resolvido!" começa a 0,5 s do clipe; o trecho abre um pouco antes da palavra
     "22": (0.5, 1.0), "27": (0.3, 1.0),
+    "33": (0.48, 1.0),      # "Entregue o mais limpo possível" começa a 0,5 s do clipe (boca sincronizada, como o take 16)
     "24": (0.0, 0.82),      # só os primeiros 2,9 s: depois a espuma escorre do sofá
     "28": (0.4, 1.3),       # entram, param e sorriem
 }
-CONGELA = {"31"}                           # trecho mais longo que o clipe: segura o último quadro em vez de desacelerar
+CONGELA = {"31", "33"}                           # trecho mais longo que o clipe: segura o último quadro em vez de desacelerar
 LABIAL = {"01", "03"}                      # boca sincronizada: sempre em velocidade 1, alinhada ao início da fala
-PARADOS = {"05a", "05b", "05c", "05d", "05s", "23", "30a", "30b"}   # não viram vídeo: movimento feito aqui
+PARADOS = {"05a", "05b", "05c", "05d", "05s", "23", "30a", "30b", "32a", "32b", "32c"}   # não viram vídeo: movimento feito aqui
 MESMO_QUADRO = {"05s": "05c"}              # trecho que reaproveita o quadro de outro, com outra interface
 
 INTERFACE = {
@@ -112,6 +119,10 @@ INTERFACE = {
     "22": ("feito", "Sifão e vaso consertados"),
     "24": ("rotulo", "Higienização do sofá"),
     "25": ("feito", "Sofá higienizado"),
+    # detalhe conferido: selo verde, uma nota e um brilho que cintila no ponto (fração do quadro), a partir do segundo "em" do trecho
+    "32a": ("brilho", {"texto": "Espelho sem marca", "em": 1.6, "ponto": (0.13, 0.16), "nota": 0}),
+    "32b": ("brilho", {"texto": "Cantinho sem poeira", "em": 0.0, "ponto": (0.86, 0.53), "nota": 1}),
+    "32c": ("brilho", {"texto": "Ralo sem cabelo", "em": 0.0, "ponto": (0.66, 0.34), "nota": 2}),
     # pontos de luz: o centro de cada cômodo no começo e no fim do trecho (a câmera gira em volta da maquete)
     "26": ("pontos", [((0.30, 0.35), (0.40, 0.34)), ((0.49, 0.33), (0.58, 0.33)), ((0.58, 0.43), (0.62, 0.41)), ((0.70, 0.48), (0.73, 0.48)),
                       ((0.33, 0.55), (0.31, 0.54)), ((0.57, 0.60), (0.54, 0.60)), ((0.80, 0.58), (0.78, 0.60)), ((0.88, 0.68), (0.84, 0.70))]),
@@ -289,6 +300,23 @@ def interface(take, prog, seg, tt):
                 cam2.putalpha(cam2.getchannel("A").point(lambda v: round(v * e2)))
                 cam = Image.alpha_composite(cam, cam2)
                 marca(("resp", take, k), tt, "pop")
+    elif tipo == "brilho":
+        s0 = seg - dado["em"]
+        if s0 >= 0:
+            e2 = suave(s0 / 0.25)
+            cam2 = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+            caixa(ImageDraw.Draw(cam2), (L // 2, E(120) - round((1 - e2) * E(18))), "✓  " + dado["texto"], F["feito"], (46, 140, 87, 240), ancora="ma")
+            cam2.putalpha(cam2.getchannel("A").point(lambda v: round(v * e2)))
+            cam = Image.alpha_composite(cam, cam2)
+            marca(("brilho", take), tt, "nota", dado["nota"])
+            tam = math.sin(math.pi * min(1.0, (s0 % 0.8) / 0.6)) * (1.0 if s0 < 0.8 else 0.6) if s0 < 1.6 else 0.0   # cintila duas vezes
+            if tam > 0.03:
+                cx, cy, raio = dado["ponto"][0] * L, dado["ponto"][1] * A, E(64) * tam
+                st = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+                pts = [(cx + (raio if k % 2 == 0 else raio * 0.15) * math.cos(math.pi / 4 * k - math.pi / 2),
+                        cy + (raio if k % 2 == 0 else raio * 0.15) * math.sin(math.pi / 4 * k - math.pi / 2)) for k in range(8)]
+                ImageDraw.Draw(st).polygon(pts, fill=(255, 246, 210, 255))
+                cam = Image.alpha_composite(Image.alpha_composite(cam, st.filter(ImageFilter.GaussianBlur(E(9)))), st)
     elif tipo == "rec":
         if int(seg * 2) % 2 == 0:
             d.ellipse((E(50), E(116), E(78), E(144)), fill=(220, 40, 40, 255))
@@ -331,7 +359,7 @@ def interface(take, prog, seg, tt):
             cam2.putalpha(cam2.getchannel("A").point(lambda v: round(v * e2)))
             cam = Image.alpha_composite(cam, cam2)
             marca("publicada", tt, "ok")
-    if entra < 1 and tipo not in ("pontos", "rec", "toque", "publicada", "respostas"):
+    if entra < 1 and tipo not in ("pontos", "rec", "toque", "publicada", "respostas", "brilho"):
         cam.putalpha(cam.getchannel("A").point(lambda v: round(v * entra)))
     return cam
 

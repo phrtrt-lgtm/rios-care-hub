@@ -1,11 +1,13 @@
 # Estende a trilha repetindo um trecho dela, para o vídeo poder passar dos 80 s da música original.
 #
-#   python3 motion/video-limpeza/audio/estende-trilha.py [segundos a acrescentar, padrão 9.6]
+#   python3 motion/video-limpeza/audio/estende-trilha.py [segundos a acrescentar, padrão 9.6] [batida em segundos, padrão 0.6]
 #
 # Lê audio/trilha.mp3 (o original, que não muda) e grava audio/trilha-estendida.mp3.
 # A emenda é escolhida por medida: procura, na parte calma da música (antes da virada dos 55 s),
 # o par de instantes mais parecidos entre si a uma distância próxima da pedida e volta de um
 # para o outro com uma fusão curta. O trecho entre os dois toca duas vezes.
+# A distância entre os dois é sempre um número inteiro de batidas (a trilha tem 100 batidas por
+# minuto, 0,6 s cada): fora disso a batida dá um soluço na emenda, mesmo com o som parecido.
 import os
 import subprocess
 import sys
@@ -15,6 +17,7 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SR = 44100
 PEDIDO = float(sys.argv[1]) if len(sys.argv) > 1 else 9.6
+BATIDA = float(sys.argv[2]) if len(sys.argv) > 2 else 0.6
 ORIGEM, SAIDA = os.path.join(AQUI, "trilha.mp3"), os.path.join(AQUI, "trilha-estendida.mp3")
 
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", ORIGEM, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
@@ -41,17 +44,18 @@ def parecido(a, b, larg):
 
 larg = round(1.5 * qps)                             # compara um segundo e meio de música em volta da emenda
 melhor = (-1, 0, 0)
-for volta in np.arange(PEDIDO - 1.5, PEDIDO + 1.5, PASSO / SR * 2):          # distância entre os dois instantes
+for volta in [k * BATIDA for k in range(1, 200) if abs(k * BATIDA - PEDIDO) <= 1.5]:   # distância: número inteiro de batidas
     dq = round(volta * qps)
-    for a in range(round(12 * qps), round(50 * qps) - dq, 2):               # só na parte calma
+    for a in range(round(12 * qps), round(50 * qps) - dq, 1):               # só na parte calma
         s = parecido(a - larg // 2, a + dq - larg // 2, larg)
         if s > melhor[0]:
             melhor = (s, a, dq)
 s, a, dq = melhor
-ia, ib = a * PASSO + JAN // 2, (a + dq) * PASSO + JAN // 2                    # amostras: ia = ponto de volta, ib = ponto de saída
+ia = a * PASSO + JAN // 2                                                     # amostras: ia = ponto de volta, ib = ponto de saída
+ib = ia + round(dq / qps / BATIDA) * round(BATIDA * SR)                       # exatamente um número inteiro de batidas depois
 
-# ajuste fino: desloca ib até 20 ms para as ondas casarem (correlação), e funde em 60 ms
-busca, meio = round(0.02 * SR), round(0.03 * SR)
+# ajuste fino: desloca ib até 4 ms para as ondas casarem (correlação), e funde em 60 ms
+busca, meio = round(0.004 * SR), round(0.03 * SR)
 ref = mono[ia - 2048:ia + 2048]
 cor = [float(ref @ mono[ib + d - 2048:ib + d + 2048]) for d in range(-busca, busca)]
 ib += int(np.argmax(cor)) - busca

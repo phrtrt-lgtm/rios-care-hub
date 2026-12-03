@@ -1,6 +1,6 @@
 # Vídeo de treinamento da limpeza — planejamento
 
-RIOS Hospedagens · vertical 9:16 · 91 s · versão de 2026-12-03 (terceira)
+RIOS Hospedagens · vertical 9:16 · 102 s · versão de 2026-12-03 (quarta)
 
 **Plano aprovado pelo gestor em 2026-12-02 (então com 90 s, em 16:9). Em 2026-12-03 ele pediu
 quatro mudanças, já aplicadas aqui e nos arquivos:** formato de celular em pé; vídeo gerado no
@@ -23,6 +23,14 @@ isso aumente o tempo de vídeo" (pode passar de 1min30). O sofá saiu do aviso a
 para o Gabriel, entrou a higienizadora (`motion/equipe/higienizadora/`) e voltaram a existir os
 takes 24 e 25 (o 25, por enquanto, como quadro parado). O vídeo ficou com 91,5 s. Detalhes na
 seção 10.
+
+**Quarta versão, no mesmo dia: o capricho.** O gestor pediu: "Paulo deve falar para a faxineira
+prestar atenção nos detalhes e tentar entregar o mais limpo possível; pense em uma maneira
+melhor para colocar no vídeo." Entrou a cena 08, logo depois da virada da sala limpa e antes da
+revisão: três detalhes em close, no mesmo ritmo dos quatro problemas do começo (lá, o que estava
+errado; aqui, o que tem que estar perfeito), cada um com selo verde, nota e um brilho; e o
+próprio Paulo na câmera, como na abertura, para o pedido: "Entregue o mais limpo possível: é no
+detalhe que o hóspede repara." O vídeo ficou com 101,9 s. Detalhes na seção 10.
 
 Este documento responde aos nove entregáveis do briefing. No fim estão a situação de cada
 etapa, o custo estimado e as decisões que dependem de você. A seção 1 é o levantamento de
@@ -113,6 +121,14 @@ linha do tempo inteira):
 | 06 Hidráulica e sofá | 0:45–0:54 | Sifão e vaso; ela registra e chama o Gabriel. **"O sofá manchado também vai pra ele"**, sobre a mancha do sofá. | Conversa com o Gabriel: fotos do banheiro e, depois, "Sofá manchado: precisa higienizar" |
 | 07 Manutenção | 0:54–1:11 | O Gabriel aciona o encanador **e agenda a higienização do sofá**. Na maquete, os três trabalham ao mesmo tempo. O encanador termina no banheiro; a higienizadora tira a mancha do sofá e mostra o sofá limpo (os dois últimos takes só com trilha). | Balões "Chamando: encanador" e "Agendando: higienização do sofá"; selos "Sifão e vaso consertados", "Higienização do sofá" e "Sofá higienizado" |
 
+**Quarta versão (101,9 s).** Cena nova entre a virada e a revisão:
+
+| Cena | Tempo | O que acontece | Na tela (pós) |
+|---|---|---|---|
+| 08 Capricho nos detalhes | 1:13–1:23 | "Atenção aos detalhes": o espelho sem marca, o cantinho do rodapé sem poeira, o ralo do box sem cabelo. Depois o Paulo, na câmera: "Entregue o mais limpo possível: é no detalhe que o hóspede repara." | Selos "Espelho sem marca", "Cantinho sem poeira", "Ralo sem cabelo", cada um com uma nota e um brilho |
+
+Com ela, a revisão passa para 1:23–1:29, os hóspedes para 1:29–1:34 e a avaliação para 1:34–1:42.
+
 **Saíram em 2026-12-03, a pedido do gestor:** a parte da roupa de cama (antiga cena 08, "o padrão
 RIOS": lençol, travesseiros, manta e toalhas em cruz) e o encerramento com a frase da marca e a
 foto dos quatro juntos (antigo take 32).
@@ -121,9 +137,9 @@ foto dos quatro juntos (antigo take 32).
 
 ## 4. Narração completa do Paulo
 
-173 palavras em 12 arquivos, 69,7 s de fala (terceira versão); com 0,45 s de respiro entre
+199 palavras em 13 arquivos, 79,4 s de fala (quarta versão); com 0,45 s de respiro entre
 blocos e os trechos sem fala (o Gabriel ao telefone, a higienização do sofá, a virada e a
-avaliação) o vídeo fecha em 91,5 s.
+avaliação) o vídeo fecha em 101,9 s.
 
 | Bloco | Texto | Palavras |
 |---|---|---|
@@ -135,6 +151,7 @@ avaliação) o vídeo fecha em 91,5 s.
 | 06 | "No banheiro, sifão vazando e vaso entupido. Registre e chame o Gabriel, da manutenção. O sofá manchado também vai pra ele." | 21 |
 | 07a | "O Gabriel aciona o encanador e agenda a higienização do sofá." | 11 |
 | 07b | "Você recebe os profissionais e segue a limpeza enquanto eles resolvem: o encanador no banheiro, a higienização no sofá." (depois, 4,5 s só com a trilha: a mancha saindo e o sofá limpo) | 19 |
+| 08 (quarta versão; o fim é na câmera) | "Atenção aos detalhes: espelho sem marca, cantinho sem poeira, ralo sem cabelo. Entregue o mais limpo possível: é no detalhe que o hóspede repara." | 26 |
 | 09 | "Revise cômodo por cômodo. Tudo certo? Grave o vídeo de entrega." | 11 |
 | 10 | "E então eles chegam. Tudo limpo, tudo funcionando, tudo no lugar." | 11 |
 
@@ -226,6 +243,15 @@ higienizadora no sofá, está em `quadros/pendentes/take-21.webp`, à espera da 
 | Take | Tempo | Enquadramento e câmera | Ação e expressão | Pós |
 |---|---|---|---|---|
 | 23 | 0:57,2–0:59,4 | Câmera-mestra da sala (a do take 04), sem ninguém. | A sala suja (`take-23-antes`) vira a sala limpa (`take-23`): chão limpo, louça guardada, sofá e ventilador tratados (ver decisão 5). Luz mais quente. | Varredura de luz da esquerda para a direita |
+
+### Cena 08b — Capricho nos detalhes (quarta versão, 1:13–1:23)
+
+| Take | Tempo | Enquadramento e câmera | Ação e expressão | Pós |
+|---|---|---|---|---|
+| 32a | 1:13,0–1:15,9 | Banheiro, por cima do ombro dela; o espelho ocupa o quadro. Imagem parada com aproximação lenta. | A última passada de pano no espelho, que reflete o rosto dela, satisfeita. | Selo "Espelho sem marca" quando a fala chega nele, nota e brilho no vidro |
+| 32b | 1:15,9–1:17,3 | Rente ao chão, no canto da sala. Imagem parada. | Ela passa a ponta do dedo no rodapé, bem no canto, e confere. | Selo "Cantinho sem poeira", nota e brilho |
+| 32c | 1:17,3–1:18,7 | De cima, o ralo do box. Imagem parada. | O ralo de inox limpo e brilhando; a mão dela com o pano ao lado. | Selo "Ralo sem cabelo", nota e brilho |
+| 33 | 1:18,7–1:23,5 | PM do Paulo, a sala limpa ao fundo (o enquadramento do take 01). | Fala para a câmera com o polegar e o indicador juntos, no gesto de "detalhe"; sorri no fim. Boca sincronizada. | — |
 
 ### Cena 09 — Revisão e controle de qualidade (0:59–1:06)
 
@@ -481,6 +507,29 @@ modelo da Atlas e a trava de permissões do ambiente recusou, por ser um modelo 
 escolheu; ficou o quadro parado. Custo da rodada: ElevenLabs, 1.110 créditos (quatro blocos,
 duas tomadas cada); GPT Image, quatro imagens; Higgsfield, 12,5 créditos.
 
+**Quarta versão (2026-12-03): o capricho.** Pedido: o Paulo falar para a faxineira prestar
+atenção nos detalhes e entregar o mais limpo possível, do melhor jeito que eu achasse. O que fiz
+e por quê:
+
+- **Onde:** depois da virada (a sala já limpa) e antes de "Revise cômodo por cômodo". É o momento
+  em que a limpeza grossa acabou e o que falta é o acabamento; a revisão e o vídeo de entrega vêm
+  em seguida, como consequência.
+- **Como:** o começo do vídeo mostra quatro problemas em closes rápidos (lixo, louça, mancha,
+  ventilador). A cena nova usa a mesma linguagem para o oposto: três closes rápidos do que tem
+  que estar perfeito (espelho, cantinho, ralo), cada um com selo verde, uma nota e um brilho. Aí
+  o Paulo aparece na câmera, como na abertura, e faz o pedido olhando para ela.
+- **Fala (bloco 08, 9,7 s):** "Atenção aos detalhes: espelho sem marca, cantinho sem poeira, ralo
+  sem cabelo. Entregue o mais limpo possível: é no detalhe que o hóspede repara." Os três
+  exemplos são escolha minha; trocar por outros (embaixo da cama, interruptor, box, geladeira) é
+  regravar o bloco e refazer um quadro por exemplo.
+- **Produção:** os três closes são imagens paradas com movimento de câmera (como os do take 05;
+  a fila do MAGI-2 continua travada). O take 33 é o Paulo com a boca sincronizada no modelo A
+  (OmniHuman 2.0, saiu em dois minutos). A trilha foi estendida de novo, agora com oito compassos
+  repetidos (99,2 s); de quebra, `estende-trilha.py` passou a emendar sempre num número inteiro
+  de batidas (a emenda da terceira versão não tinha esse cuidado).
+- **Custo:** ElevenLabs, 396 créditos (duas tomadas; ficou a primeira); GPT Image, quatro
+  imagens; Atlas, cerca de US$ 0,55 da boca (6 s).
+
 **Decisões**
 
 | # | Decisão | Situação |
@@ -498,8 +547,9 @@ duas tomadas cada); GPT Image, quatro imagens; Higgsfield, 12,5 créditos.
 | 11 | Celular nos takes 06 e 27 | Fechado em 2026-12-03: em pé (os dois quadros foram refeitos). |
 | 12 | Telas de celular | Takes 10, 19 e 31 com tela de verdade. **Aberto:** gerar os takes 06, 27 e 11 com os quadros de `quadros/pendentes/` quando a fila do MAGI-2 voltar (US$ 0,40 cada). |
 | 13 | Higienizadora | **Aberto.** Mulher, macacão branco com azul-claro, sem logotipo: escolhas minhas. |
+| 15 | Os três detalhes do capricho | **Aberto.** Espelho, cantinho e ralo são escolha minha. |
 | 14 | Takes 25 e 21 | **Aberto.** O 25 em vídeo e o 21 com a higienizadora na maquete dependem da fila do MAGI-2 (US$ 0,40 cada), ou de você autorizar outro modelo para esses dois. |
 
-**Próximo passo:** você assiste à terceira versão de `video-limpeza.mp4` e diz o que mudar. Trocar um take custa
+**Próximo passo:** você assiste à quarta versão de `video-limpeza.mp4` e diz o que mudar. Trocar um take custa
 US$ 0,40; mexer em legenda, interface, corte, trilha ou efeito não custa nada (é só rodar a
 montagem de novo).
