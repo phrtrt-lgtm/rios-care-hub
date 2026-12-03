@@ -34,7 +34,7 @@ BLOCOS = [
     ("01a", 4.21, [("Você, da limpeza, é a linha de frente da nossa qualidade.", 0, 4.21)], [("01", 0)]),
     ("01b", 3.79, [("Avisou cedo, a gente resolve antes do próximo hóspede.", 0, 3.79)], [("02", 0)]),
     ("01c", 4.05, [("Ele sonhou com essa viagem:", 0, 1.95), ("vamos entregar boas lembranças.", 1.95, 4.05)], [("03", 0)]),
-    ("02", 9.17, [("Chegou depois do checkout?", 0, 1.8), ("Antes de tocar em qualquer coisa, filme tudo:", 1.9, 5.15),
+    ("02", 9.17, [("Chegou depois do checkout?", 0, 1.8), ("Se tiver algum problema, filme antes de tocar em qualquer coisa:", 1.9, 5.15),
                   ("lixo, louça, mancha no sofá, ventilador quebrado.", 5.2, 9.17)],
      [("04", 0), ("06", 1.85), ("05a", 5.15), ("05b", 5.86), ("05c", 6.6), ("05d", 7.75)]),
     ("03", 8.88, [("Depois, teste tudo.", 0, 2.0), ("Luzes: uma lâmpada queimada.", 2.1, 4.45),
@@ -50,7 +50,7 @@ BLOCOS = [
     ("07", 5.96, [("O Gabriel aciona o encanador.", 0, 1.95), ("Você recebe o profissional e segue a limpeza enquanto ele resolve.", 2.16, 5.96)],
      [("20", 0), ("21", 2.05), ("22", 4.6)]),
     (None, VIRADA, [], [("23", 0)]),   # a sala passa do antes para o depois, só com trilha
-    ("09", 6.53, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.9), ("Grave o vídeo de entrega, nos mesmos ângulos do começo.", 3.04, 6.53)],
+    ("09", 6.53, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.9), ("Grave o vídeo de entrega.", 3.04, 6.53)],
      [("26", 0), ("27", 2.95)]),
     ("10", 5.07, [("E então eles chegam.", 0, 1.62), ("Tudo limpo, tudo funcionando, tudo no lugar.", 1.64, 5.07)],
      [("28", 0), ("29b", 3.0)]),

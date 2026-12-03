@@ -13,11 +13,26 @@ No mesmo dia ele respondeu "em pé, pode ser o A, sotaque certo": a faxineira fi
 em pé (takes 06 e 27 refeitos), a boca do Paulo fica no modelo A e o sotaque está aprovado. Li
 isso também como o sim para o vídeo, e **a primeira versão completa está pronta**:
 
-- `video-limpeza.mp4` — 78,5 s, 1080×1920, 25 quadros por segundo, com legenda;
+- `video-limpeza.mp4` — 1080×1920, 25 quadros por segundo, com legenda (78,5 s na primeira versão);
 - `video-limpeza-sem-legenda.mp4` — o mesmo, sem a legenda.
 
-**O gestor ainda não assistiu.** E eu não ouço: trilha, efeitos e a mistura do som foram
-conferidos só por medida (ver "Som").
+**Segunda versão, no mesmo dia, depois de o gestor assistir** (os dois arquivos acima foram
+substituídos; agora têm 81,7 s). Ele pediu seis coisas e todas entraram:
+
+1. **Sem "nos mesmos ângulos do começo"**: o bloco 09 foi regravado ("Grave o vídeo de entrega.").
+2. **Ao chegar, ela filma só se houver problema**: o bloco 02 foi regravado ("Se tiver algum
+   problema, filme antes de tocar em qualquer coisa").
+3. **O take do Gabriel entra inteiro** (5,1 s): o bloco 07 foi cortado na pausa (`narracao-07a`
+   e `-07b`; o `narracao-07.mp3` inteiro continua na pasta) e há 2,7 s só com a trilha entre os
+   dois (`RESPIRO` em `montagem/monta.py`).
+4. **O Paulo do "Resolvido!"** (take 16) deixou de ser o clipe do portal por cima da cena e
+   virou um take próprio, no estilo do vídeo, com a boca sincronizada.
+5. **A foto do sifão** (take 19) foi refeita com o celular virado para o lado certo.
+6. **Telas de celular de verdade** nos takes 10, 19 e 31, no lugar das telas pretas (seção
+   "Telas de celular").
+
+**O gestor ainda não viu a segunda versão.** E eu não ouço: as falas novas, a trilha, os efeitos
+e a mistura do som foram conferidos só por medida (ver "Som").
 
 ## Pastas
 
@@ -28,7 +43,7 @@ conferidos só por medida (ver "Som").
 | `quadros/` | 33 quadros em pé (1008×1792), um por take: é a imagem inicial de cada take para a IA de vídeo. `take-23-antes.webp` e `take-23.webp` são o par da virada. |
 | `animatic/` | `monta.py` junta quadros, narração, legendas e as interfaces em rascunho e grava `../animatic.mp4` (720×1280). `linha-do-tempo.txt` sai do mesmo script, com o tempo de cada take. |
 | `teste-labial/` | A primeira frase do Paulo em dois modelos de sincronização labial, lado a lado (README lá). O gestor escolheu o A. |
-| `takes/` | Os 25 clipes do vídeo: 23 do MAGI-2 e os dois de boca sincronizada (`take-01`, `take-03`). Os do MAGI-2 estão recomprimidos (x264, crf 21), com o som que o modelo gerou, que não é usado. |
+| `takes/` | Os 26 clipes do vídeo: 23 do MAGI-2 e os três de boca sincronizada (`take-01`, `take-03`, `take-16`). Os do MAGI-2 estão recomprimidos (x264, crf 21), com o som que o modelo gerou, que não é usado. |
 | `montagem/` | `monta.py` faz o vídeo final: clipes, quadros parados, interfaces, legenda, narração, trilha e efeitos. |
 
 Personagens: `motion/equipe/` (Paulo, faxineira sem logotipo, Kaique, Gabriel, encanador, família de hóspedes).
@@ -50,9 +65,11 @@ metade. Trocar legenda, rótulo, corte, trilha ou efeito é mexer no script e ro
 gasto.
 
 O animatic lê a duração real de cada áudio: trocar um `narracao-NN.mp3` e rodar de novo já
-reposiciona os cortes e as legendas. A narração soma 63,7 s; com 0,45 s de respiro entre blocos
-(`PAUSA`), 2,2 s da virada sem fala (`VIRADA`) e 6,5 s do fim com a avaliação (`FINAL`), o vídeo
-fecha em 78,5 s.
+reposiciona os cortes e as legendas. No animatic (que usa o bloco 07 inteiro e
+6,5 s de fim) a conta fecha em 77,5 s. No vídeo a narração soma 62,7 s; com 0,45 s de
+respiro entre blocos (`PAUSA`), os respiros extras (`RESPIRO`: 2,7 s do Gabriel e 0,5 s da
+gravação de entrega), 2,2 s da virada sem fala (`VIRADA`) e 7,0 s do fim com a avaliação
+(`FINAL`), fecha em 81,7 s.
 
 Quadros: GPT Image (`gpt-image-2.6-sunburst`, `quality: high`, `/v1/images/edits`). **O tamanho
 precisa ser múltiplo de 16: em pé, 9:16 é `1008x1792`** (deitado, `1792x1008`; 1920×1080 é
@@ -93,12 +110,50 @@ deles, para o cenário não mudar de um take para o outro.
 - **Não viraram vídeo:** os quatro closes do take 05 e os takes 23 e 30 (o movimento é feito na
   montagem) e o take 16 (o clipe pronto do joinha, por cima do take 15).
 
+## Telas de celular
+
+A tela não é colada na montagem: ela já vem **desenhada no quadro inicial** e o MAGI-2 anima o
+quadro. O pedido de imagem é uma edição do quadro que existia ("a mesma imagem, com uma
+mudança: a tela está ligada e mostra…"), com o texto da tela escrito por extenso. O pedido de
+vídeo troca a frase "a tela do celular fica vazia" por "a tela fica ligada, nítida e estável: o
+texto não muda" e diz onde os dedos tocam. Funcionou na primeira tentativa nos três takes:
+
+| Take | Tela | O que os dedos fazem |
+|---|---|---|
+| 10 | Conversa "Equipe RIOS" (três recados, o campo com "@Kaique, consegue repor?" e o teclado) | Os polegares digitam em cima do teclado e, no fim, um deles vai ao botão de enviar |
+| 19 | Câmera do celular mostrando o sifão, com o botão de foto | O polegar fica no botão de foto |
+| 31 | "Avalie sua estadia": cinco estrelas vazias, o comentário e o botão "Publicar" | O polegar toca as estrelas uma a uma (cada uma fica dourada na hora) e aperta "Publicar" |
+
+Na montagem, o cartão de conversa do take 10 e o cartão de avaliação do take 31 saíram (a tela
+do celular já mostra); ficaram os sons, no instante de cada toque (medido no clipe: as estrelas
+acendem por volta de 0,7, 1,5, 2,3, 3,1 e 3,3 s), e o selo "Avaliação publicada". O take 31 é mais curto que
+o trecho: o último quadro fica parado (`CONGELA`) enquanto o selo entra e a imagem escurece.
+
+Limites que vi: texto pequeno sai quase certo ("Làmpada", tecla "retorno" borrada); o texto da
+tela não muda enquanto ela digita; no take 31 o botão fica dourado, e não mais escuro, ao ser
+apertado.
+
+**Não feitos: takes 06, 27 e 11.** Os quadros com a tela estão em `quadros/pendentes/` (a câmera
+gravando a sala, nos dois vídeos, e o celular do Kaique com a conversa e "Tô indo!"). Os pedidos
+de vídeo ficaram parados em "processing" na Atlas por mais de uma hora, sem cobrança
+(`charge_status: pending`); os do vídeo usam os takes antigos, de tela preta. Se aqueles pedidos
+terminarem, a Atlas cobra US$ 0,40 de cada um (são nove ao todo, contando os repetidos) e o
+arquivo pode ser baixado pelo id em `GET /api/v1/model/prediction/{id}`: take 06,
+`9c68cc0ff6d34cdb881096c37778d426` ou `a410386550184829ba0a3595935fea48`; take 27,
+`bcac1c1237a94610b1f611bf228a96b8`; take 11, `ca36d68caf8443e9b2c778e08063fa40`. **Pedido que
+fica mais de 15 minutos em "processing" travou**: um pedido novo, sozinho, saiu em 8 minutos.
+
 ## Boca do Paulo
 
 Modelo A, o que o gestor escolheu: OmniHuman 2.0 na Atlas (`bytedance/avatar-omni-human-v2.0`),
 imagem do quadro mais o bloco de narração. Sai em 720×1280 e é ampliado na montagem. Conferi a
 sincronia por medida: o som embutido em cada clipe casa com o som do vídeo final exatamente onde
 o clipe começa (0,20 s no take 01 e 8,94 s no take 03).
+
+O take 16 ("Resolvido!") é do mesmo modelo, a partir do quadro do take 01 com o joinha. O modelo
+recusa áudio com menos de 4 s: a palavra foi enviada com 0,5 s de silêncio antes e silêncio
+depois até 4,2 s, e a montagem usa o clipe a partir de 0,48 s. Conferido do mesmo jeito: a
+palavra do clipe cai em 43,65 s do vídeo, onde a narração diz "Resolvido!".
 
 ## Som
 
@@ -143,7 +198,8 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
   narração diz "filme tudo" e só depois lista lixo, louça, mancha e ventilador.
 - **Take 09** mostra só a mão contando os talheres (visto de cima).
 - **Take 15** é um plano médio do Kaique completando a gaveta, em vez da vista de cima.
-- **Take 16** é o clipe pronto `public/paulo/joia.mp4` por cima do take 15.
+- **Take 16** era o clipe pronto `public/paulo/joia.mp4` por cima do take 15; na segunda versão é
+  um take próprio do Paulo (ver "Boca do Paulo").
 - **Take 23** não gera vídeo: uma varredura troca a sala suja pela limpa. Com a saída da roupa
   de cama ele ficou sem fala (2,2 s).
 - **Takes 06 e 27:** o celular fica em pé (pedido do gestor em 2026-12-03), na altura do
@@ -164,8 +220,10 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
 
 ## Pendências
 
-- **O gestor assistir ao vídeo** e dizer o que mudar. Trocar um take custa US$ 0,40.
-- **O gestor ouvir** a trilha, os efeitos e o "controle" do bloco 03 (o sotaque ele já confirmou).
+- **O gestor assistir à segunda versão** e dizer o que mudar. Trocar um take custa US$ 0,40.
+- **O gestor ouvir** as duas falas regravadas (blocos 02 e 09), a trilha, os efeitos e o
+  "controle" do bloco 03. Ele assistiu à primeira versão e não reclamou do som.
+- **Takes 06, 27 e 11 com a tela ligada** (quadros prontos em `quadros/pendentes/`).
 - Ninguém viu o vídeo num celular de verdade.
 
 ## Custos
@@ -179,3 +237,7 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
 - **2026-12-03, produção:** Atlas Cloud, US$ 9,20 de MAGI-2 (23 takes de 5 s a US$ 0,08 por
   segundo) e cerca de US$ 0,38 da boca do take 03. ElevenLabs, 900 créditos da trilha. GPT Image,
   duas imagens (o celular em pé).
+- **2026-12-03, segunda versão:** Atlas Cloud, US$ 1,60 de MAGI-2 (quatro takes cobrados: 10, 19
+  e duas versões do 31) e cerca de US$ 0,38 da boca do take 16. ElevenLabs, 584 créditos (blocos
+  02 e 09, duas tomadas cada). GPT Image, oito imagens. Nove pedidos de MAGI-2 ficaram travados,
+  sem cobrança.

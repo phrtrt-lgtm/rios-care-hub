@@ -1,6 +1,6 @@
 # Vídeo de treinamento da limpeza — planejamento
 
-RIOS Hospedagens · vertical 9:16 · 78,5 s · versão de 2026-12-03
+RIOS Hospedagens · vertical 9:16 · 81 s · versão de 2026-12-03 (segunda)
 
 **Plano aprovado pelo gestor em 2026-12-02 (então com 90 s, em 16:9). Em 2026-12-03 ele pediu
 quatro mudanças, já aplicadas aqui e nos arquivos:** formato de celular em pé; vídeo gerado no
@@ -8,6 +8,13 @@ MAGI-2; sem a parte da roupa de cama; sem o encerramento com frase e foto dos qu
 termina na avaliação do hóspede). No mesmo dia ele respondeu "em pé, pode ser o A, sotaque
 certo" e **o vídeo foi produzido até o fim** (`video-limpeza.mp4`; ver `README.md`). A versão
 de 90 s do plano está no histórico do Git (commit `ef2e29fe`).
+
+**Segunda versão, no mesmo dia, depois de ele assistir.** Seis pedidos, aplicados aqui e no vídeo:
+não falar em "mesmos ângulos do começo"; ao chegar, ela filma só se houver problema; o take do
+Gabriel entra inteiro; o Paulo do "Resolvido!" no mesmo estilo do resto; a foto do sifão com o
+celular virado para o lado certo; e as telas de celular deixam de ser pretas (ver seção 7,
+"Telas de celular"). Onde este documento ainda fala em tela vazia, cartão de avaliação ou joinha
+pronto, vale o que está na seção 10.
 
 Este documento responde aos nove entregáveis do briefing. No fim estão a situação de cada
 etapa, o custo estimado e as decisões que dependem de você. A seção 1 é o levantamento de
@@ -62,7 +69,8 @@ problema resolvido e termina em fim de tarde dourado na chegada dos hóspedes. A
 sombras, branco nas paredes e nos tecidos, terracota nos detalhes e em tudo o que é interface.
 
 **Interfaces só na pós:** WhatsApp, selo REC do celular, pontos de luz, rótulos e estrelas
-entram na montagem. A tela do celular é gerada vazia.
+entram na montagem. A tela do celular era gerada vazia; desde a segunda versão ela já vem
+desenhada no quadro inicial (seção 7).
 
 ---
 
@@ -95,22 +103,22 @@ foto dos quatro juntos (antigo take 32).
 
 ## 4. Narração completa do Paulo
 
-155 palavras em 11 blocos, 63,7 s de fala; com 0,45 s de respiro entre blocos e os trechos sem
-fala (virada e avaliação) o vídeo fecha em 78,5 s.
+153 palavras em 12 arquivos, 62,7 s de fala; com 0,45 s de respiro entre blocos e os trechos sem
+fala (o Gabriel ao telefone, a virada e a avaliação) o vídeo fecha em 81,2 s.
 
 | Bloco | Texto | Palavras |
 |---|---|---|
 | 01a, 01b, 01c (na câmera) | "Você, da limpeza, é a linha de frente da nossa qualidade. Avisou cedo, a gente resolve antes do próximo hóspede. Ele sonhou com essa viagem: vamos entregar boas lembranças." | 29 |
-| 02 | "Chegou depois do checkout? Antes de tocar em qualquer coisa, filme tudo: lixo, louça, mancha no sofá, ventilador quebrado." | 19 |
+| 02 | "Chegou depois do checkout? Se tiver algum problema, filme antes de tocar em qualquer coisa: lixo, louça, mancha no sofá, ventilador quebrado." | 22 |
 | 03 | "Depois, teste tudo. Luzes: uma lâmpada queimada. Controle: a TV não liga. Gaveta: faltam talheres." | 15 |
 | 04 | "Avise a equipe no WhatsApp e peça a reposição ao Kaique. Sofá e ventilador também." | 15 |
 | 05 | "O Kaique chega com a sacola de finalização. Troca a lâmpada, põe pilhas no controle e completa os talheres. Resolvido!" | 20 |
 | 06 | "No banheiro, sifão vazando e vaso entupido. Registre e chame o Gabriel, da manutenção." | 14 |
-| 07 | "O Gabriel aciona o encanador. Você recebe o profissional e segue a limpeza enquanto ele resolve." | 16 |
-| 09 | "Revise cômodo por cômodo. Tudo certo? Grave o vídeo de entrega, nos mesmos ângulos do começo." | 16 |
+| 07a, 07b | "O Gabriel aciona o encanador." (2,7 s só com a trilha, enquanto ele liga) "Você recebe o profissional e segue a limpeza enquanto ele resolve." O mesmo áudio do bloco 07, cortado na pausa. | 16 |
+| 09 | "Revise cômodo por cômodo. Tudo certo? Grave o vídeo de entrega." | 11 |
 | 10 | "E então eles chegam. Tudo limpo, tudo funcionando, tudo no lugar." | 11 |
 
-A avaliação do hóspede aparece escrita, sem locução: "Nos sentimos em casa! Tudo impecável,
+A avaliação do hóspede aparece escrita na tela do celular dele, sem locução: "Nos sentimos em casa! Tudo impecável,
 organizado e preparado com muito carinho. Com certeza voltaremos!"
 
 **Duas regras da voz** (detalhes no `README.md`): toda fala começa com o pedido de sotaque
@@ -167,7 +175,7 @@ mínimo do MAGI-2) e cortado na edição.
 | 13 | 0:39,4–0:40,5 | De baixo para cima, no quarto. | Kaique numa escada de dois degraus rosqueia a lâmpada; a luz acende. | "Lâmpada" vira feito |
 | 14 | 0:40,5–0:41,5 | PP das mãos com o controle; a TV ao fundo. | Encaixa as duas pilhas, aperta, a TV liga. | "Controle" vira feito |
 | 15 | 0:41,5–0:43,0 | PM do Kaique na cozinha, a gaveta aberta. | Os talheres que faltavam entram no lugar. | "Talheres" vira feito |
-| 16 | 0:43,0–0:44,4 | Paulo entra pelo canto de baixo sobre o take 15 (clipe pronto, com transparência). | Joinha. | "Resolvido!" e som de confirmação |
+| 16 | 0:43,2–0:44,7 | Paulo em plano médio, na sala arrumada, como nos takes 01 e 03 (na primeira versão era o clipe pronto do portal por cima do take 15; o gestor achou que destoava). | Joinha e diz "Resolvido!", com a boca sincronizada. | Som de confirmação |
 
 ### Cena 06 — Problemas hidráulicos (0:44–0:51)
 
@@ -279,6 +287,27 @@ pé. Ele também gera som; o som dele é descartado (a narração e os efeitos e
 levou de 3,5 a 5 minutos e saiu com 1080×1920, 25 quadros por segundo e 5,2 s. Os problemas que
 vi estão no `README.md`.
 
+**Telas de celular (segunda versão, 2026-12-03).** O gestor achou esquisitas as telas pretas e
+perguntou se dava para ter uma tela de verdade, com os dedos acertando. Dá, e sem composição na
+montagem: **a tela é desenhada no quadro inicial** (GPT Image, edição do quadro que já existia,
+com o texto da tela escrito no pedido) e o MAGI-2 anima o quadro com a ordem de manter a tela
+ligada e estável e de os dedos tocarem em pontos nomeados da tela ("o teclado", "o botão verde de
+enviar", "cada estrela, da esquerda para a direita"). O que saiu, uma tentativa por take:
+
+- **take 10** (conversa "Equipe RIOS" com teclado): os polegares digitam em cima do teclado, uma
+  tecla chega a saltar, e no fim o polegar vai ao botão de enviar. O texto da tela não se mexe;
+- **take 19** (câmera do celular mostrando o sifão): o polegar fica no botão de foto;
+- **take 31** (página "Avalie sua estadia"): o polegar toca as cinco estrelas vazias uma a uma,
+  cada uma fica dourada na hora, e depois ele aperta "Publicar". Há uma segunda versão
+  guardada só nos arquivos de trabalho, com as estrelas já acesas e só o toque no botão.
+
+O texto pequeno sai quase certo: no take 10 lê-se "Làmpada" e a tecla "retorno" está borrada.
+Com a tela dentro da cena, o cartão de conversa do take 10 e o cartão de avaliação do take 31
+saíram da montagem; ficaram só os sons, marcados no instante de cada toque, e o selo "Avaliação
+publicada". Os quadros com a tela para os takes 06 e 27 (a câmera gravando a sala) e 11 (o
+celular do Kaique com "Tô indo!") estão em `quadros/pendentes/`: os takes não foram gerados
+porque a fila do MAGI-2 travou (ver `README.md`).
+
 **Por que essa ordem.** A etapa 4 é o ponto de aprovação barato: com os quadros e a narração
 você já vê o vídeo inteiro. Mudar um take ali custa uma imagem; depois da etapa 5 custa um
 vídeo.
@@ -332,7 +361,7 @@ na etapa 1.
 | 13 | Quarto visto de baixo: Kaique em pé numa escada de dois degraus, rosqueando a lâmpada no teto. | Câmera parada · gira a lâmpada, a luz acende e ilumina o rosto dele. |
 | 14 | Close das mãos do Kaique encaixando duas pilhas no controle; TV desligada desfocada atrás. | Foco passa das mãos para a TV · a TV acende em azul suave. |
 | 15 | Kaique na cozinha, a gaveta aberta, colocando garfos e facas nos lugares vazios. | Câmera parada · os talheres entram e a divisória fica completa. |
-| 16 | Não gera: usa `public/paulo/joia.mp4`. | — |
+| 16 | Paulo na sala arrumada, joinha com a mão direita, sorrindo (feito a partir do quadro do take 01). | Não vai ao MAGI-2: OmniHuman 2.0 com o áudio do "Resolvido!" (o modelo exige pelo menos 4 s de áudio; a palavra vai com silêncio antes e depois). |
 | 17 | Banheiro: a faxineira limpando a bancada, olhando para baixo; sifão cromado com uma gota e uma poça no chão. | Câmera desce até o sifão · a gota cai, ela se abaixa. |
 | 18 | Banheiro, de lado: ela ao lado do vaso com a tampa aberta, mão na descarga, água no limite da borda. | Câmera parada · a água sobe um pouco e fica; ela recua um passo. |
 | 19 | Close do celular na mão dela apontado para o sifão, tela vazia. | Câmera parada · ela toca na tela para fotografar e baixa o celular. |
@@ -383,9 +412,26 @@ na etapa 1.
 
 **Custo da etapa de vídeo (2026-12-03).** 23 takes no MAGI-2 (02, 04, 06 a 15, 17 a 22, 26,
 27, 28, 29b e 31), a US$ 0,40 cada: **US$ 9,20**, numa passada só. Os quatro closes do take 05
-e os takes 23 e 30 não viraram vídeo (o movimento é feito na montagem) e o take 16 é o clipe
+e os takes 23 e 30 não viraram vídeo (o movimento é feito na montagem) e o take 16 era o clipe
 pronto do joinha. Sincronização labial: US$ 0,38 por frase no OmniHuman 2.0 (takes 01 e 03).
 Trilha: 900 créditos da ElevenLabs.
+
+**Segunda versão (2026-12-03, depois de o gestor assistir).** O que ele pediu e o que foi feito:
+
+| Pedido | Feito |
+|---|---|
+| Não mandar gravar "nos mesmos ângulos do começo" | Bloco 09 regravado: "Revise cômodo por cômodo. Tudo certo? Grave o vídeo de entrega." |
+| Ao chegar, ela filma só os problemas, se houver | Bloco 02 regravado: "Chegou depois do checkout? Se tiver algum problema, filme antes de tocar em qualquer coisa: lixo, louça, mancha no sofá, ventilador quebrado." Na conversa do take 19 nada mudou; o cartão do take 10 saiu. |
+| O take do Gabriel inteiro | O bloco 07 foi cortado na pausa (07a e 07b). Depois de "O Gabriel aciona o encanador." o take 20 segue 2,7 s só com a trilha: ele ajeita os óculos, liga e gesticula (5,1 s, velocidade normal). |
+| O Paulo do "Resolvido!" destoava | Take 16 novo, no estilo do vídeo, com a boca sincronizada. |
+| Na foto do sifão o celular estava invertido | Take 19 refeito: a tela fica virada para ela, mostrando o sifão, e a câmera aponta para o sifão. |
+| Telas pretas | Tela desenhada no quadro e animada pelo MAGI-2 nos takes 10, 19 e 31 (seção 7). Faltam os takes 06, 27 e 11. |
+
+O vídeo passou a 81,7 s (o Gabriel inteiro e meio segundo a mais na avaliação); a trilha, de
+80 s, é esticada 2,5% na montagem para acabar junto. Custo desta rodada: MAGI-2, quatro takes
+cobrados (10, 19 e duas versões do 31), **US$ 1,60**; boca do take 16, cerca de US$ 0,38;
+ElevenLabs, 584 créditos (duas tomadas de cada bloco regravado; ficou a primeira); GPT Image,
+oito imagens.
 
 **Decisões**
 
@@ -402,6 +448,7 @@ Trilha: 900 créditos da ElevenLabs.
 | 9 | Modelo de vídeo | Fechado em 2026-12-03: MAGI-2. |
 | 10 | Modelo de sincronização labial | Fechado em 2026-12-03: A (OmniHuman 2.0). |
 | 11 | Celular nos takes 06 e 27 | Fechado em 2026-12-03: em pé (os dois quadros foram refeitos). |
+| 12 | Telas de celular | Takes 10, 19 e 31 com tela de verdade. **Aberto:** gerar os takes 06, 27 e 11 com os quadros de `quadros/pendentes/` quando a fila do MAGI-2 voltar (US$ 0,40 cada). |
 
 **Próximo passo:** você assiste a `video-limpeza.mp4` e diz o que mudar. Trocar um take custa
 US$ 0,40; mexer em legenda, interface, corte, trilha ou efeito não custa nada (é só rodar a

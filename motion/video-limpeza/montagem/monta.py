@@ -22,7 +22,7 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 COM_LEGENDA = "--sem-legenda" not in sys.argv
 SAIDA = args[0] if args else os.path.join(BASE, "video-limpeza.mp4" if COM_LEGENDA else "video-limpeza-sem-legenda.mp4")
 L, A, FPS, K = 1080, 1920, 25, 1.5          # K: escala em relação ao animatic (720 x 1280)
-PAUSA, ABRE, FECHA, VIRADA, FINAL = 0.45, 0.2, 1.0, 2.2, 6.5
+PAUSA, ABRE, FECHA, VIRADA, FINAL = 0.45, 0.2, 1.0, 2.2, 7.0
 SR = 48000
 
 AZUL, TERRA, BRANCO = (27, 42, 94), (212, 106, 58), (255, 255, 255)
@@ -44,9 +44,9 @@ BLOCOS = [
     ("01a", 4.21, [("Você, da limpeza, é a linha de frente da nossa qualidade.", 0, 4.21)], [("01", 0)]),
     ("01b", 3.79, [("Avisou cedo, a gente resolve antes do próximo hóspede.", 0, 3.79)], [("02", 0)]),
     ("01c", 4.05, [("Ele sonhou com essa viagem:", 0, 1.95), ("vamos entregar boas lembranças.", 1.95, 4.05)], [("03", 0)]),
-    ("02", 9.17, [("Chegou depois do checkout?", 0, 1.8), ("Antes de tocar em qualquer coisa, filme tudo:", 1.9, 5.15),
-                  ("lixo, louça, mancha no sofá, ventilador quebrado.", 5.2, 9.17)],
-     [("04", 0), ("06", 1.85), ("05a", 5.15), ("05b", 5.86), ("05c", 6.6), ("05d", 7.75)]),
+    ("02", 8.83, [("Chegou depois do checkout?", 0, 1.55), ("Se tiver algum problema, filme antes de tocar em qualquer coisa:", 1.65, 5.42),
+                  ("lixo, louça, mancha no sofá, ventilador quebrado.", 5.5, 8.83)],
+     [("04", 0), ("06", 1.6), ("05a", 5.35), ("05b", 5.95), ("05c", 6.55), ("05d", 7.5)]),
     ("03", 8.88, [("Depois, teste tudo.", 0, 2.0), ("Luzes: uma lâmpada queimada.", 2.1, 4.45),
                   ("Controle: a TV não liga.", 4.5, 6.82), ("Gaveta: faltam talheres.", 6.85, 8.88)],
      [("07", 0), ("08", 4.5), ("09", 6.85)]),
@@ -57,49 +57,55 @@ BLOCOS = [
      [("12", 0), ("13", 2.7), ("14", 3.85), ("15", 5.0), ("16", 6.55)]),
     ("06", 6.35, [("No banheiro, sifão vazando e vaso entupido.", 0, 3.4), ("Registre e chame o Gabriel, da manutenção.", 3.52, 6.35)],
      [("17", 0), ("18", 2.1), ("19", 3.45)]),
-    ("07", 5.96, [("O Gabriel aciona o encanador.", 0, 1.95), ("Você recebe o profissional e segue a limpeza enquanto ele resolve.", 2.16, 5.96)],
-     [("20", 0), ("21", 2.05), ("22", 4.6)]),
+    ("07a", 1.93, [("O Gabriel aciona o encanador.", 0, 1.85)], [("20", 0)]),    # depois da fala o take do Gabriel segue inteiro (ver RESPIRO)
+    ("07b", 3.74, [("Você recebe o profissional e segue a limpeza enquanto ele resolve.", 0.1, 3.5)], [("21", 0), ("22", 2.45)]),
     (None, VIRADA, [], [("23", 0)]),   # a sala passa do antes para o depois, só com trilha
-    ("09", 6.53, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.9), ("Grave o vídeo de entrega, nos mesmos ângulos do começo.", 3.04, 6.53)],
+    ("09", 4.44, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.85), ("Grave o vídeo de entrega.", 3.0, 4.44)],
      [("26", 0), ("27", 2.95)]),
     ("10", 5.07, [("E então eles chegam.", 0, 1.62), ("Tudo limpo, tudo funcionando, tudo no lugar.", 1.64, 5.07)],
      [("28", 0), ("29b", 3.0)]),
     (None, FINAL, [], [("30a", 0), ("30b", 0.9), ("31", 1.9)]),   # passa o tempo e a avaliação fecha o vídeo, sem locução
 ]
 
+# segundos só com trilha depois da fala do bloco, além da pausa normal
+RESPIRO = {"07a": 2.7,     # o Gabriel ajeita os óculos, liga e gesticula: o take entra inteiro (pedido do gestor)
+           "09": 0.5}      # ela filmando a sala arrumada
+
 # take: (segundo do clipe em que o trecho começa, velocidade). Sem entrada aqui: (0, 1).
 CLIPE = {
     "04": (0.3, 1.0), "06": (0.5, 1.0), "07": (0.2, 1.0),
+    "10": (1.6, 1.0),       # digita e, no fim, toca em enviar
     "08": (2.0, 1.25),      # aperta e olha para o controle
     "11": (0.0, 0.85),      # só o começo: no meio do clipe o rosto do Kaique oscila
     "12": (0.6, 1.2),       # a sacola passando de mão
     "13": (2.2, 1.0),       # o instante em que a lâmpada acende
     "14": (0.3, 1.0),       # as pilhas entrando (depois de 2,5 s o clipe muda de enquadramento)
     "15": (0.3, 1.0), "17": (0.0, 1.3), "18": (0.5, 1.0), "19": (0.3, 1.0),
-    "20": (0.0, 1.4),       # ajeita os óculos e leva o celular ao ouvido
+    "31": (0.3, 1.0),       # as cinco estrelas e o toque em Publicar; depois o último quadro fica parado (CONGELA)
+    "16": (0.48, 1.0),      # o "Resolvido!" começa a 0,5 s do clipe; o trecho abre um pouco antes da palavra
     "22": (0.5, 1.0), "27": (0.3, 1.0),
     "28": (0.4, 1.3),       # entram, param e sorriem
 }
+CONGELA = {"31"}                           # trecho mais longo que o clipe: segura o último quadro em vez de desacelerar
 LABIAL = {"01", "03"}                      # boca sincronizada: sempre em velocidade 1, alinhada ao início da fala
 PARADOS = {"05a", "05b", "05c", "05d", "23", "30a", "30b"}   # não viram vídeo: movimento feito aqui
 
-AVALIACAO = "Nos sentimos em casa! Tudo impecável, organizado e preparado com muito carinho. Com certeza voltaremos!"
 INTERFACE = {
     "01": ("nome", "Paulo · RIOS Hospedagens"),
     "06": ("rec", None), "27": ("rec", None),
     "07": ("rotulo", "Lâmpada queimada"), "08": ("rotulo", "Controle sem pilha"), "09": ("rotulo", "Faltam talheres"),
-    "10": ("conversa", ("Equipe RIOS", ["Vídeo da chegada", "Lâmpada do quarto queimada", "Controle da TV sem pilha",
-                                        "Faltam talheres", "Sofá manchado e ventilador quebrado", "@Kaique, consegue repor?"])),
+    "10": ("toque", 2.9),            # a conversa está na tela do celular; só o som do envio, quando o polegar toca em enviar
     "11": ("resposta", "Kaique: Tô indo!"),
     "12": ("rotulo", "Sacola de finalização"),
-    "13": ("feito", "Lâmpada trocada"), "14": ("feito", "Controle com pilhas"), "15": ("feito", "Talheres completos"), "16": ("feito", "Talheres completos"),
+    "13": ("feito", "Lâmpada trocada"), "14": ("feito", "Controle com pilhas"), "15": ("feito", "Talheres completos"),
     "19": ("conversa", ("Gabriel · Manutenção", ["2 fotos", "Sifão da pia vazando e vaso entupido"])),
     "20": ("resposta", "Chamando: encanador"),
     "22": ("feito", "Sifão e vaso consertados"),
     # pontos de luz: o centro de cada cômodo no começo e no fim do trecho (a câmera gira em volta da maquete)
     "26": ("pontos", [((0.30, 0.35), (0.40, 0.34)), ((0.49, 0.33), (0.58, 0.33)), ((0.58, 0.43), (0.62, 0.41)), ((0.70, 0.48), (0.73, 0.48)),
                       ((0.33, 0.55), (0.31, 0.54)), ((0.57, 0.60), (0.54, 0.60)), ((0.80, 0.58), (0.78, 0.60)), ((0.88, 0.68), (0.84, 0.70))]),
-    "31": ("avaliacao", AVALIACAO),
+    # a avaliação está na tela do celular: segundo (do trecho) em que cada estrela acende, o do toque em Publicar e o do selo
+    "31": ("publicada", {"estrelas": [0.4, 1.2, 2.0, 2.8, 3.0], "toque": 4.05, "selo": 4.4}),
 }
 
 
@@ -129,7 +135,7 @@ for arq, ref, subs, cortes in BLOCOS:
     else:
         dur = ref
     k = dur / ref
-    fim_bloco = t + dur + (PAUSA if arq else 0)
+    fim_bloco = t + dur + (PAUSA if arq else 0) + RESPIRO.get(arq, 0)
     for i, (take, ini) in enumerate(cortes):
         fim = t + cortes[i + 1][1] * k if i + 1 < len(cortes) else fim_bloco
         trechos.append((take, t + ini * k, fim))
@@ -146,12 +152,6 @@ print(f"duração total: {TOTAL:.2f} s, {len(trechos)} trechos, {N} quadros")
 parados = {tk: quadro(tk) for tk in PARADOS}
 parados["23a"] = quadro("23-antes")
 TMP = os.path.join(AQUI, "_tmp")
-JOIA = os.path.join(TMP, "joia")
-if not os.path.isdir(JOIA):
-    os.makedirs(JOIA)
-    subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(RAIZ, "public", "paulo", "joia.mp4"), "-vf", f"fps={FPS}",
-                    os.path.join(JOIA, "%03d.png")], check=True)
-joia = sorted(os.listdir(JOIA))
 
 
 class Leitor:
@@ -161,7 +161,7 @@ class Leitor:
         arq = os.path.join(BASE, "takes", f"take-{take}.mp4")
         ini, vel = CLIPE.get(take, (0.0, 1.0))
         disp = duracao(arq) - ini - 0.08
-        if take not in LABIAL and (dur - atraso) > disp * 1.0 / vel:
+        if take not in LABIAL and take not in CONGELA and (dur - atraso) > disp * 1.0 / vel:
             vel = disp / (dur - atraso)        # trecho mais longo que o clipe: desacelera um pouco em vez de congelar
         self.atraso = round(atraso * FPS)
         vf = f"setpts=(PTS-STARTPTS)/{vel:.4f},fps={FPS},scale={L}:{A}:flags=lanczos"
@@ -291,19 +291,23 @@ def interface(take, prog, seg, tt):
             db.ellipse((x - E(12), y - E(12), x + E(12), y + E(12)), fill=(255, 250, 225, 255))
             marca(("ponto", i), tt, "nota", i)
         cam = Image.alpha_composite(cam, brilho.filter(ImageFilter.GaussianBlur(E(6))))
-    elif tipo == "avaliacao":
-        linhas = quebra(d, "“" + dado + "”", F["aval"], E(520))
-        w, h = E(600), E(150) + E(42) * len(linhas)
-        x0, y0 = (L - w) // 2, E(150) - sobe
-        d.rounded_rectangle((x0, y0, x0 + w, y0 + h), E(26), fill=(255, 255, 255, 245))
-        n = max(1, round(5 * min(1, prog * 2.5 + 0.1)))
-        for i in range(5):
-            d.text((x0 + E(40) + E(56) * i, y0 + E(26)), "★", font=F_ESTRELA, fill=(245, 180, 40, 255) if i < n else (215, 215, 215, 255))
-            if i < n:
-                marca(("estrela", i), tt, "nota", i)
-        for i, ln in enumerate(linhas):
-            d.text((x0 + E(40), y0 + E(104) + E(42) * i), ln, font=F["aval"], fill=(40, 44, 60, 255))
-    if entra < 1 and tipo not in ("pontos", "rec"):
+    elif tipo == "toque":
+        if seg >= dado:
+            marca(("toque", take), tt, "pop")
+    elif tipo == "publicada":
+        for k, ts in enumerate(dado["estrelas"]):
+            if seg >= ts:
+                marca(("estrela", k), tt, "nota", k)
+        if seg >= dado["toque"]:
+            marca("publicar", tt, "pop")
+        if seg >= dado["selo"]:
+            e2 = suave((seg - dado["selo"]) / 0.25)
+            cam2 = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+            caixa(ImageDraw.Draw(cam2), (L // 2, E(120) - round((1 - e2) * E(18))), "✓  Avaliação publicada", F["feito"], (46, 140, 87, 240), ancora="ma")
+            cam2.putalpha(cam2.getchannel("A").point(lambda v: round(v * e2)))
+            cam = Image.alpha_composite(cam, cam2)
+            marca("publicada", tt, "ok")
+    if entra < 1 and tipo not in ("pontos", "rec", "toque", "publicada"):
         cam.putalpha(cam.getchannel("A").point(lambda v: round(v * entra)))
     return cam
 
@@ -330,7 +334,7 @@ for n in range(N):
     i = next((j for j, x in enumerate(trechos) if x[1] <= tt < x[2]), len(trechos) - 1)
     tk, a, b = trechos[i]
     prog, seg = (tt - a) / max(b - a, 1e-6), tt - a
-    base = "15" if tk == "16" else tk
+    base = tk
     if base in PARADOS:
         fr = recorte(parados[base], prog, i % 2 == 0)
         if tk == "23":   # varredura do antes para o depois, na mesma câmera
@@ -345,23 +349,16 @@ for n in range(N):
     elif not os.path.exists(os.path.join(BASE, "takes", f"take-{base}.mp4")):   # take ainda não gerado: fica o quadro parado
         if base not in parados:
             parados[base] = quadro(base)
-        fr = recorte(parados[base], prog if tk != "16" else 1.0, i % 2 == 0)
+        fr = recorte(parados[base], prog, i % 2 == 0)
     else:
-        if leitor_de != (base, i if tk != "16" else i - 1):
+        if leitor_de != (base, i):
             if leitor:
                 leitor.fecha()
-            fim = trechos[i + 1][2] if base == "15" and tk == "15" else b      # o take 15 segue por baixo do joinha (take 16)
             atraso = max(0.0, inicio_fala.get(base, a) - a)
-            leitor, leitor_de = Leitor(base, fim - a, atraso), (base, i)
+            leitor, leitor_de = Leitor(base, b - a, atraso), (base, i)
         fr = leitor.prox()
     fr = fr.convert("RGBA")
-    if tk == "16":   # o joinha do Paulo, clipe pronto com transparência (cor em cima, máscara embaixo)
-        q = Image.open(os.path.join(JOIA, joia[min(len(joia) - 1, int(seg * FPS) + 31)])).convert("RGB")
-        cor, masc = q.crop((0, 0, q.width, q.height // 2)), q.crop((0, q.height // 2, q.width, q.height)).convert("L")
-        hh = E(560)
-        tam = (round(cor.width * hh / cor.height), hh)
-        cor, masc = cor.resize(tam, Image.LANCZOS), masc.resize(tam, Image.LANCZOS)
-        fr.paste(cor, (L - cor.width + E(70), A - hh + round((1 - suave(seg / 0.3)) * E(160))), masc)
+    if tk == "16":   # o Paulo diz "Resolvido!" (boca sincronizada, como nos takes 01 e 03)
         marca("joia", tt, "ok")
     fr = Image.alpha_composite(fr, interface(tk, prog, seg, tt))
     if COM_LEGENDA:
@@ -380,8 +377,9 @@ ff.stdin.close()
 ff.wait()
 
 # ---------------------------------------------------------------- som
-def le(arq):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", arq, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
+def le(arq, ritmo=1.0):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", arq] + (["-af", f"atempo={ritmo:.4f}"] if ritmo != 1.0 else [])
+                         + ["-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
     return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).astype(np.float64)
 
 
@@ -448,7 +446,8 @@ for tt, tipo, i in sorted(eventos):
 # trilha: baixa sob a fala, sobe nos trechos sem fala, some no fim
 trilha = os.path.join(BASE, "audio", "trilha.mp3")
 if os.path.exists(trilha):
-    m = le(trilha)
+    sobra = duracao(trilha) - 0.7 - TOTAL          # a música acaba uns 0,7 s antes do fim do arquivo
+    m = le(trilha, max(0.9, (duracao(trilha) - 0.7) / (TOTAL - 0.2))) if sobra < 0 else le(trilha)   # vídeo mais longo: estica a trilha (até 10%)
     if len(m) < len(mix):
         m = np.concatenate([m, np.zeros((len(mix) - len(m), 2))])
     m = m[: len(mix)]
