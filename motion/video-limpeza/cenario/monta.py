@@ -114,7 +114,9 @@ sol.data.angle = math.radians(8)
 sol.rotation_euler = (math.radians(50), 0, math.radians(-25))
 cena.collection.objects.link(sol)
 
-# câmera: (posição, alvo, lente em mm, vista)
+# câmera: (posição, alvo, lente em mm, vista[, (largura, altura)])
+# O vídeo é vertical (9:16). Só a maquete tem guia vertical próprio ("maquete_v", vista da ponta da cozinha,
+# para o apartamento comprido caber em pé); os cômodos foram reenquadrados na pintura a partir dos guias 16:9.
 CAMERAS = {
     "mestra":   ((6.0, -1.8, 1.6), (5.7, 4.0, 1.0), 17, "interior"),
     "tv":       ((4.4, 1.5, 1.4), (0.0, 2.6, 1.0), 22, "interior"),
@@ -123,8 +125,9 @@ CAMERAS = {
     "porta":    ((10.4, 3.2, 1.5), (10.4, 7.0, 1.15), 24, "interior"),
     "cozinha":  ((12.4, 2.3, 1.6), (12.4, 7.0, 0.95), 20, "interior"),
     "maquete":  ((17.5, -12.5, 13.0), (7.6, 3.4, 0.6), 50, "maquete"),
+    "maquete_v": ((27.5, -2.0, 15.5), (7.4, 4.0, -0.8), 38, "maquete", (720, 1280)),
 }
-for nome, (pos, alvo, lente, vista) in CAMERAS.items():
+for nome, (pos, alvo, lente, vista, *_) in CAMERAS.items():
     cam = bpy.data.objects.new("cam_" + nome, bpy.data.cameras.new("cam_" + nome))
     cam.location = pos
     cam.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
@@ -143,6 +146,7 @@ bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, "apartamento.blend"))
 
 for nome in (sys.argv[1:] or list(CAMERAS)):
     vista = CAMERAS[nome][3]
+    cena.render.resolution_x, cena.render.resolution_y = CAMERAS[nome][4] if len(CAMERAS[nome]) > 4 else (1280, 720)
     col_maquete.hide_render = vista != "maquete"
     col_interior.hide_render = vista != "interior"
     cena.camera = bpy.data.objects["cam_" + nome]

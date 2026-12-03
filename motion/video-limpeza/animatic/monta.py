@@ -1,10 +1,10 @@
-# Animatic do vídeo de treinamento da limpeza: os quadros parados, a narração e as legendas.
+# Animatic do vídeo de treinamento da limpeza (vertical, 9:16): os quadros parados, a narração e as legendas.
 #
 #   python3 motion/video-limpeza/animatic/monta.py [saida.mp4]
 #
 # Lê quadros/take-NN.webp e audio/narracao-NN.mp3. A linha do tempo sai da duração real de cada bloco
 # de narração: regravou um bloco, é só rodar de novo. Os tempos dentro de cada bloco (cortes e legendas)
-# foram anotados com a gravação de 2026-12-02 e são esticados na proporção se a duração mudar.
+# foram anotados com as gravações de 2026-12-02 e 03 e são esticados na proporção se a duração mudar.
 # Interfaces (WhatsApp, avaliação, pontos de luz, cartela) aqui são rascunho: as de verdade entram na pós.
 import os
 import subprocess
@@ -16,8 +16,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(AQUI)
 RAIZ = os.path.abspath(os.path.join(BASE, "..", ".."))
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, "animatic.mp4")
-L, A, FPS = 1280, 720, 24
-PAUSA, ABRE, FECHA, SILENCIO = 0.45, 0.2, 1.0, 3.2
+L, A, FPS = 720, 1280, 24
+PAUSA, ABRE, FECHA, VIRADA, FINAL = 0.45, 0.2, 1.0, 2.2, 6.5
 
 AZUL, TERRA, BRANCO = (27, 42, 94), (212, 106, 58), (255, 255, 255)
 
@@ -37,9 +37,9 @@ BLOCOS = [
     ("02", 9.17, [("Chegou depois do checkout?", 0, 1.8), ("Antes de tocar em qualquer coisa, filme tudo:", 1.9, 5.15),
                   ("lixo, louça, mancha no sofá, ventilador quebrado.", 5.2, 9.17)],
      [("04", 0), ("06", 1.85), ("05a", 5.15), ("05b", 5.86), ("05c", 6.6), ("05d", 7.75)]),
-    ("03", 9.25, [("Depois, teste tudo.", 0, 2.05), ("Luzes: uma lâmpada queimada.", 2.16, 4.55),
-                  ("Controle: a TV não liga.", 4.64, 6.95), ("Gaveta: faltam talheres.", 7.04, 9.25)],
-     [("07", 0), ("08", 4.6), ("09", 7.0)]),
+    ("03", 8.88, [("Depois, teste tudo.", 0, 2.0), ("Luzes: uma lâmpada queimada.", 2.1, 4.45),
+                  ("Controle: a TV não liga.", 4.5, 6.82), ("Gaveta: faltam talheres.", 6.85, 8.88)],
+     [("07", 0), ("08", 4.5), ("09", 6.85)]),
     ("04", 5.25, [("Avise a equipe no WhatsApp e peça a reposição ao Kaique.", 0, 3.54), ("Sofá e ventilador também.", 3.56, 5.25)],
      [("10", 0), ("11", 3.55)]),
     ("05", 7.63, [("O Kaique chega com a sacola de finalização.", 0, 2.65), ("Troca a lâmpada, põe pilhas no controle", 2.72, 4.98),
@@ -49,16 +49,12 @@ BLOCOS = [
      [("17", 0), ("18", 2.1), ("19", 3.45)]),
     ("07", 5.96, [("O Gabriel aciona o encanador.", 0, 1.95), ("Você recebe o profissional e segue a limpeza enquanto ele resolve.", 2.16, 5.96)],
      [("20", 0), ("21", 2.05), ("22", 4.6)]),
-    ("08", 10.37, [("Agora, o padrão RIOS:", 0, 2.2), ("roupa de cama branca, lençol bem esticado,", 2.28, 5.3),
-                   ("travesseiros alinhados, manta atravessada nos pés", 5.32, 8.5), ("e toalhas enroladas em cruz.", 8.52, 10.37)],
-     [("23", 0), ("24", 2.25), ("25", 5.3)]),
+    (None, VIRADA, [], [("23", 0)]),   # a sala passa do antes para o depois, só com trilha
     ("09", 6.53, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.9), ("Grave o vídeo de entrega, nos mesmos ângulos do começo.", 3.04, 6.53)],
      [("26", 0), ("27", 2.95)]),
     ("10", 5.07, [("E então eles chegam.", 0, 1.62), ("Tudo limpo, tudo funcionando, tudo no lugar.", 1.64, 5.07)],
-     [("28", 0), ("29a", 2.65), ("29b", 3.9)]),
-    (None, SILENCIO, [], [("30a", 0), ("30b", 0.5), ("31", 1.0)]),
-    ("11", 5.33, [("Cada detalhe importa.", 0, 2.1), ("Grandes experiências começam com o nosso cuidado.", 2.2, 5.33)],
-     [("31", 0), ("32", 2.1)]),
+     [("28", 0), ("29b", 3.0)]),
+    (None, FINAL, [], [("30a", 0), ("30b", 0.9), ("31", 1.9)]),   # passa o tempo e a avaliação fecha o vídeo, sem locução
 ]
 
 AVALIACAO = "Nos sentimos em casa! Tudo impecável, organizado e preparado com muito carinho. Com certeza voltaremos!"
@@ -75,11 +71,8 @@ INTERFACE = {
     "19": ("conversa", ("Gabriel · Manutenção", ["[2 fotos]", "Sifão da pia vazando e vaso entupido"])),
     "20": ("resposta", "Chamando: encanador"),
     "22": ("feito", "Sifão e vaso"),
-    "24": ("rotulo", "1 · Roupa de cama branca    2 · Lençol esticado"),
-    "25": ("rotulo", "3 · Manta atravessada nos pés    4 · Toalhas em cruz"),
-    "26": ("pontos", [(0.22, 0.33), (0.38, 0.47), (0.50, 0.55), (0.25, 0.60), (0.56, 0.66), (0.72, 0.62), (0.86, 0.57)]),
+    "26": ("pontos", [(0.33, 0.36), (0.50, 0.32), (0.58, 0.41), (0.70, 0.46), (0.33, 0.54), (0.58, 0.60), (0.80, 0.57), (0.22, 0.62)]),
     "31": ("avaliacao", AVALIACAO),
-    "32": ("cartela", ("Cada detalhe importa.", "Grandes experiências começam com o nosso cuidado.")),
 }
 
 
@@ -124,7 +117,7 @@ for arq, ref, subs, cortes in BLOCOS:
 TOTAL = t + FECHA
 trechos[0] = (trechos[0][0], 0.0, trechos[0][2])
 trechos[-1] = (trechos[-1][0], trechos[-1][1], TOTAL)
-# junta trechos seguidos do mesmo take (o 31 atravessa o silêncio e o começo do último bloco)
+# junta trechos seguidos do mesmo take
 juntos = []
 for tk, a, b in trechos:
     if juntos and juntos[-1][0] == tk:
@@ -140,7 +133,7 @@ with open(os.path.join(AQUI, "linha-do-tempo.txt"), "w", encoding="utf-8") as f:
 
 # ---------------------------------------------------------------- desenho
 imagens = {tk: quadro(tk) for tk in {x[0] for x in trechos} if tk != "16"}
-imagens["23a"] = quadro("04")
+imagens["23a"] = quadro("23-antes")
 JOIA = os.path.join(AQUI, "_joia")
 if not os.path.isdir(JOIA):
     os.makedirs(JOIA)
@@ -182,27 +175,27 @@ def interface(take, prog):
     tipo, dado = INTERFACE[take]
     d = ImageDraw.Draw(cam)
     if tipo == "nome":
-        caixa(d, (70, A - 210), dado, fonte(26), AZUL + (235,))
+        caixa(d, (40, A - 430), dado, fonte(26), AZUL + (235,))
     elif tipo == "rotulo":
-        caixa(d, (L // 2, 70), dado, fonte(26), TERRA + (240,), ancora="ma")
+        caixa(d, (L // 2, 120), dado, fonte(30), TERRA + (240,), ancora="ma")
     elif tipo == "feito":
-        caixa(d, (L // 2, 70), "✓  " + dado + " resolvido", fonte(26, "Bold"), (46, 140, 87, 240), ancora="ma")
+        caixa(d, (L // 2, 120), "✓  " + dado + " resolvido", fonte(30, "Bold"), (46, 140, 87, 240), ancora="ma")
     elif tipo == "resposta":
-        caixa(d, (L - 70, 90), dado, fonte(28), (37, 150, 90, 240), ancora="ra", raio=22)
+        caixa(d, (L - 40, 130), dado, fonte(30), (37, 150, 90, 240), ancora="ra", raio=22)
     elif tipo == "rec":
-        d.ellipse((70, 66, 96, 92), fill=(220, 40, 40, 255))
-        d.text((108, 62), "REC", font=fonte(28, "Bold"), fill=BRANCO)
+        d.ellipse((50, 116, 78, 144), fill=(220, 40, 40, 255))
+        d.text((92, 112), "REC", font=fonte(30, "Bold"), fill=BRANCO)
     elif tipo == "conversa":
         titulo, linhas = dado
-        x0, y0, w = L - 470, 60, 400
-        h = 78 + 46 * len(linhas)
+        x0, y0, w = (L - 520) // 2, 110, 520
+        h = 82 + 52 * len(linhas)
         d.rounded_rectangle((x0, y0, x0 + w, y0 + h), 22, fill=(236, 229, 221, 245))
         d.rounded_rectangle((x0, y0, x0 + w, y0 + 58), 22, fill=(7, 94, 84, 255))
         d.rectangle((x0, y0 + 36, x0 + w, y0 + 58), fill=(7, 94, 84, 255))
         d.text((x0 + 20, y0 + 14), titulo, font=fonte(24, "Bold"), fill=BRANCO)
         n = max(1, round(len(linhas) * min(1, prog * 1.6 + 0.2)))
         for i, ln in enumerate(linhas[:n]):
-            caixa(d, (x0 + w - 16, y0 + 70 + 46 * i), ln, fonte(19, "Medium"), (220, 248, 198, 255), cor=(30, 40, 30), pad=(12, 7), raio=10, ancora="ra")
+            caixa(d, (x0 + w - 16, y0 + 72 + 52 * i), ln, fonte(23, "Medium"), (220, 248, 198, 255), cor=(30, 40, 30), pad=(12, 7), raio=10, ancora="ra")
     elif tipo == "pontos":
         n = max(1, round(len(dado) * min(1, prog * 1.2 + 0.1)))
         brilho = Image.new("RGBA", (L, A), (0, 0, 0, 0))
@@ -213,33 +206,17 @@ def interface(take, prog):
             db.ellipse((x - 12, y - 12, x + 12, y + 12), fill=(255, 250, 225, 255))
         cam = Image.alpha_composite(cam, brilho.filter(ImageFilter.GaussianBlur(6)))
     elif tipo == "avaliacao":
-        f = fonte(27, "Medium")
-        linhas = quebra(d, "“" + dado + "”", f, 560)
-        w, h = 640, 150 + 38 * len(linhas)
-        x0, y0 = (L - w) // 2, (A - h) // 2 - 40
+        f = fonte(30, "Medium")
+        linhas = quebra(d, "“" + dado + "”", f, 520)
+        w, h = 600, 150 + 42 * len(linhas)
+        x0, y0 = (L - w) // 2, 150
         d.rounded_rectangle((x0, y0, x0 + w, y0 + h), 26, fill=(255, 255, 255, 245))
         n = max(1, round(5 * min(1, prog * 2.5 + 0.1)))
         fe = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 46)
         for i in range(5):
             d.text((x0 + 40 + 56 * i, y0 + 26), "★", font=fe, fill=(245, 180, 40, 255) if i < n else (215, 215, 215, 255))
         for i, ln in enumerate(linhas):
-            d.text((x0 + 40, y0 + 104 + 38 * i), ln, font=f, fill=(40, 44, 60, 255))
-    elif tipo == "cartela":
-        a = int(255 * min(1, max(0, (prog - 0.35) / 0.25)))
-        if a:
-            veu = Image.new("RGBA", (L, A), AZUL + (int(a * 0.86),))
-            dv = ImageDraw.Draw(veu)
-            try:
-                logo = Image.open(os.path.join(RAIZ, "public", "logo.png")).convert("RGBA")
-                logo = logo.resize((round(logo.width * 110 / logo.height), 110), Image.LANCZOS)
-                r_, g_, b_, al = logo.split()
-                branco = Image.merge("RGBA", (al.point(lambda v: 255), al.point(lambda v: 255), al.point(lambda v: 255), al.point(lambda v: v * a // 255)))
-                veu.alpha_composite(branco, ((L - logo.width) // 2, 190))
-            except Exception:
-                pass
-            dv.text((L // 2, 380), dado[0], font=fonte(52, "Bold"), fill=BRANCO + (a,), anchor="mm")
-            dv.text((L // 2, 450), dado[1], font=fonte(30, "Medium"), fill=(255, 226, 205, a), anchor="mm")
-            cam = Image.alpha_composite(cam, veu)
+            d.text((x0 + 40, y0 + 104 + 42 * i), ln, font=f, fill=(40, 44, 60, 255))
     return cam
 
 
@@ -255,7 +232,18 @@ def recorte(im, prog, sentido):
     return im.resize((L, A), Image.BILINEAR, box=(x, y, x + w, y + h))
 
 
-f_leg, f_tk = fonte(34), fonte(18, "Medium")
+f_leg, f_tk = fonte(38), fonte(18, "Medium")
+
+
+def legenda(d, texto):
+    """Legenda em até três linhas, no terço de baixo do quadro em pé."""
+    linhas = quebra(d, texto, f_leg, L - 130)
+    alt = 54
+    y0 = A - 300 - alt * len(linhas) // 2
+    larg = max(d.textlength(ln, font=f_leg) for ln in linhas)
+    d.rounded_rectangle(((L - larg) / 2 - 24, y0 - 14, (L + larg) / 2 + 24, y0 + alt * len(linhas) + 10), 18, fill=(12, 18, 40, 200))
+    for k, ln in enumerate(linhas):
+        d.text((L // 2, y0 + alt * k + alt // 2 - 2), ln, font=f_leg, fill=BRANCO, anchor="mm")
 ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{L}x{A}", "-r", str(FPS), "-i", "-",
                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "25", "-preset", "slow", os.path.join(AQUI, "_video.mp4")],
                       stdin=subprocess.PIPE)
@@ -269,7 +257,7 @@ for n in range(n_quadros):
     fr = recorte(imagens[base_tk], prog if tk != "16" else 1.0, i % 2 == 0 or tk == "16")
     if tk == "23":   # varredura do antes para o depois, na mesma câmera
         antes = recorte(imagens["23a"], prog, i % 2 == 0)
-        x = int(L * min(1, prog / 0.7))
+        x = int(L * min(1, max(0, (prog - 0.15) / 0.6)))
         fr.paste(antes.crop((x, 0, L, A)), (x, 0))
         ImageDraw.Draw(fr).rectangle((x - 3, 0, x + 3, A), fill=(255, 236, 190))
     if tk == "30b":  # fusão da noite para a manhã
@@ -278,14 +266,14 @@ for n in range(n_quadros):
     if tk == "16":   # o joinha do Paulo, clipe pronto com transparência (cor em cima, máscara embaixo)
         q = Image.open(os.path.join(JOIA, joia[min(len(joia) - 1, int((tt - a) * FPS) + 30)])).convert("RGB")
         cor, masc = q.crop((0, 0, q.width, q.height // 2)), q.crop((0, q.height // 2, q.width, q.height)).convert("L")
-        hh = 520
+        hh = 560
         cor, masc = cor.resize((round(cor.width * hh / cor.height), hh)), masc.resize((round(cor.width * hh / cor.height), hh))
-        fr.paste(cor, (L - cor.width - 30, A - hh), masc)
+        fr.paste(cor, (L - cor.width + 70, A - hh), masc)
     fr = Image.alpha_composite(fr, interface(tk, prog))
     d = ImageDraw.Draw(fr)
     leg = next((x for x in legendas if x[1] <= tt < x[2] + 0.12), None)
-    if leg and not (tk == "32" and prog > 0.35):
-        caixa(d, (L // 2, A - 92), leg[0], f_leg if len(leg[0]) < 52 else fonte(28), (12, 18, 40, 190), ancora="ma", pad=(22, 11))
+    if leg:
+        legenda(d, leg[0])
     d.text((L - 18, 14), f"take {tk}  ·  {tt:05.2f}", font=f_tk, fill=(255, 255, 255, 200), anchor="ra", stroke_width=2, stroke_fill=(0, 0, 0, 160))
     ff.stdin.write(fr.convert("RGB").tobytes())
 ff.stdin.close()
