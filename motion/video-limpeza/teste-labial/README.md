@@ -2,8 +2,8 @@
 
 A primeira frase do vídeo ("Você, da limpeza, é a linha de frente da nossa qualidade.",
 `audio/narracao-01a.mp3`, 4,2 s, com sotaque carioca) sobre o quadro do take 01
-(`quadros/take-01.webp`, em pé), em dois modelos. **O gestor escolhe um**; os takes 01 e 03 do
-vídeo saem no escolhido.
+(`quadros/take-01.webp`, em pé), em dois modelos. **O gestor escolheu o A em 2026-12-03**; os
+takes 01 e 03 do vídeo saíram nele (o take 01 é este mesmo clipe A).
 
 | | A · OmniHuman 2.0 | B · OmniHuman 1.5 |
 |---|---|---|

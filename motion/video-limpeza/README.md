@@ -1,4 +1,4 @@
-# Vídeo de treinamento da limpeza — o que já existe
+# Vídeo de treinamento da limpeza
 
 Plano em `PLANEJAMENTO.md`, aprovado pelo gestor em 2026-12-02. Em 2026-12-03 ele pediu quatro
 mudanças, todas já aplicadas:
@@ -9,19 +9,27 @@ mudanças, todas já aplicadas:
    marca e a foto dos quatro juntos. O vídeo termina na avaliação do hóspede.
 4. **"Controle" com o "o" fechado** no bloco 03 da narração.
 
-Estão prontas as etapas 0 a 4: fichas dos personagens, narração, apartamento no Blender, quadros
-de cada take e animatic (78,5 s). **Nenhum take de vídeo foi gerado ainda** (etapa 5): só depois
-de o gestor aprovar o animatic. Há dois testes de sincronização labial para ele escolher.
+No mesmo dia ele respondeu "em pé, pode ser o A, sotaque certo": a faxineira filma com o celular
+em pé (takes 06 e 27 refeitos), a boca do Paulo fica no modelo A e o sotaque está aprovado. Li
+isso também como o sim para o vídeo, e **a primeira versão completa está pronta**:
+
+- `video-limpeza.mp4` — 78,5 s, 1080×1920, 25 quadros por segundo, com legenda;
+- `video-limpeza-sem-legenda.mp4` — o mesmo, sem a legenda.
+
+**O gestor ainda não assistiu.** E eu não ouço: trilha, efeitos e a mistura do som foram
+conferidos só por medida (ver "Som").
 
 ## Pastas
 
 | Pasta | O que tem |
 |---|---|
-| `audio/` | Narração do Paulo em 11 blocos (`narracao-01a.mp3` … `narracao-10.mp3`; não existem a 08 nem a 11, que saíram do roteiro), voz clonada "Paulo Henrique Rios" da ElevenLabs, modelo `eleven_v4`, **com o pedido de sotaque carioca**. `mede-chiado.py` e `mede-vogal.py` são as duas conferências por medida (ver "Voz"). |
+| `audio/` | `trilha.mp3` (ElevenLabs Music, 80 s, instrumental) e a narração do Paulo em 11 blocos (`narracao-01a.mp3` … `narracao-10.mp3`; não existem a 08 nem a 11, que saíram do roteiro), voz clonada "Paulo Henrique Rios" da ElevenLabs, modelo `eleven_v4`, **com o pedido de sotaque carioca**. `mede-chiado.py` e `mede-vogal.py` são as duas conferências por medida (ver "Voz"). |
 | `cenario/` | `monta.py` monta o apartamento de 2 quartos no Blender a partir da planta da maquete (`motion/maquete/modelos/apto2.py`) e renderiza um guia por câmera em `guias/`. `pintados/` são os cenários pintados no estilo do filme; os que valem para o vídeo são os verticais: `mestra-v.webp` (sala limpa), `mestra-suja-v.webp` (a sala como o hóspede deixou) e `maquete-v.webp`. Os horizontais ficaram como fonte. |
 | `quadros/` | 33 quadros em pé (1008×1792), um por take: é a imagem inicial de cada take para a IA de vídeo. `take-23-antes.webp` e `take-23.webp` são o par da virada. |
 | `animatic/` | `monta.py` junta quadros, narração, legendas e as interfaces em rascunho e grava `../animatic.mp4` (720×1280). `linha-do-tempo.txt` sai do mesmo script, com o tempo de cada take. |
-| `teste-labial/` | A primeira frase do Paulo em dois modelos de sincronização labial, lado a lado (README lá). |
+| `teste-labial/` | A primeira frase do Paulo em dois modelos de sincronização labial, lado a lado (README lá). O gestor escolheu o A. |
+| `takes/` | Os 25 clipes do vídeo: 23 do MAGI-2 e os dois de boca sincronizada (`take-01`, `take-03`). Os do MAGI-2 estão recomprimidos (x264, crf 21), com o som que o modelo gerou, que não é usado. |
+| `montagem/` | `monta.py` faz o vídeo final: clipes, quadros parados, interfaces, legenda, narração, trilha e efeitos. |
 
 Personagens: `motion/equipe/` (Paulo, faxineira sem logotipo, Kaique, Gabriel, encanador, família de hóspedes).
 
@@ -31,7 +39,15 @@ Personagens: `motion/equipe/` (Paulo, faxineira sem logotipo, Kaique, Gabriel, e
 /opt/blender-venv/bin/python motion/video-limpeza/cenario/monta.py            # todas as câmeras
 /opt/blender-venv/bin/python motion/video-limpeza/cenario/monta.py maquete_v  # só a maquete em pé
 python3 motion/video-limpeza/animatic/monta.py                                # animatic.mp4
+python3 motion/video-limpeza/montagem/monta.py                                # video-limpeza.mp4 (2 minutos)
+python3 motion/video-limpeza/montagem/monta.py --sem-legenda                  # video-limpeza-sem-legenda.mp4
 ```
+
+A montagem usa a mesma linha do tempo do animatic. De cada clipe de 5,2 s só entra um trecho:
+o dicionário `CLIPE`, no começo do script, diz de que segundo ele parte e em que velocidade.
+Take sem arquivo em `takes/` aparece como quadro parado, então dá para montar com o vídeo pela
+metade. Trocar legenda, rótulo, corte, trilha ou efeito é mexer no script e rodar de novo, sem
+gasto.
 
 O animatic lê a duração real de cada áudio: trocar um `narracao-NN.mp3` e rodar de novo já
 reposiciona os cortes e as legendas. A narração soma 63,7 s; com 0,45 s de respiro entre blocos
@@ -50,7 +66,7 @@ guia vertical própria: a câmera `maquete_v`, pintada com a maquete horizontal 
 de estilo. A sala tem um quadro-mestre limpo e um sujo, e os takes 04, 05, 06, 27 e 28 saem
 deles, para o cenário não mudar de um take para o outro.
 
-## Vídeo: MAGI-2 (etapa 5, ainda não começou)
+## Vídeo: MAGI-2 (etapa 5, feita em 2026-12-03)
 
 - Onde roda: Atlas Cloud, `sand-ai/magi-2/image-to-video`. Parâmetros: `prompt`, `image`
   (o quadro inicial), `last_image` (opcional) e `duration` (inteiro, de 5 a 30). **Não há
@@ -62,8 +78,39 @@ deles, para o cenário não mudar de um take para o outro.
   vira endereço público por `POST /api/v1/model/uploadMedia` (multipart, `file=@…`).
 - O MAGI-2 também existe na Higgsfield (`magi_2`), mas a conta de lá tinha 15,79 créditos em
   2026-12-03 e um take de 5 s custa 12,5.
-- **Não gerei nenhum take com ele.** Não sei como se sai com personagem estilizado nem se
-  mantém o rosto. O primeiro teste custa US$ 0,40.
+- **Resultado:** 23 takes, um pedido cada, nenhum refeito; de 3,5 a 5 minutos por take, cinco
+  ao mesmo tempo. Saem com 1080×1920, 25 quadros por segundo e 5,2 s. O estilo, o cenário e os
+  personagens se mantiveram. O pedido de cada take está na seção 8 do plano (bloco fixo mais a
+  ação), em inglês, sempre com "a tela do celular fica vazia" e "sem música, sem vozes".
+- **O que vi de errado, quadro a quadro:**
+  - take 11 (Kaique na loja): no meio do clipe o rosto oscila (a boca fecha, o bigode muda). A
+    montagem usa só o começo, a 0,85 da velocidade;
+  - take 14 (pilhas): aos 2,5 s o clipe muda de enquadramento sozinho. Entra só o começo;
+  - takes 02, 21 e 26 (maquete): os bonecos são grandes para o apartamento, como já eram nos
+    quadros aprovados;
+  - take 03: o clipe de boca tem 4,0 s e o trecho 4,5 s; o último meio segundo é o quadro final
+    parado (ele de olhos fechados, sorrindo).
+- **Não viraram vídeo:** os quatro closes do take 05 e os takes 23 e 30 (o movimento é feito na
+  montagem) e o take 16 (o clipe pronto do joinha, por cima do take 15).
+
+## Boca do Paulo
+
+Modelo A, o que o gestor escolheu: OmniHuman 2.0 na Atlas (`bytedance/avatar-omni-human-v2.0`),
+imagem do quadro mais o bloco de narração. Sai em 720×1280 e é ampliado na montagem. Conferi a
+sincronia por medida: o som embutido em cada clipe casa com o som do vídeo final exatamente onde
+o clipe começa (0,20 s no take 01 e 8,94 s no take 03).
+
+## Som
+
+- **Trilha:** `audio/trilha.mp3`, ElevenLabs Music (`eleven_music_v2_5`), pedido de violão de
+  nylon, shaker, piano elétrico e baixo, instrumental. A transcrição automática não achou letra
+  cantada, mas **ninguém ouviu ainda**. Na montagem ela fica 19 dB abaixo da voz enquanto ele
+  fala e sobe 9 dB onde não há fala (a virada e a avaliação).
+- **Efeitos:** sintetizados no script, sem arquivo: três notas para o "resolvido" (joinha e
+  encanador), uma nota por item consertado, por ponto de luz e por estrela, um estalo por
+  mensagem e um sopro na virada. São baixos de propósito.
+- **Volume geral:** medido e levado a -16 LUFS, com limitador.
+- O som que o MAGI-2 gera junto com cada take não entra no vídeo.
 
 ## Voz (o Paulo é carioca)
 
@@ -99,8 +146,10 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
 - **Take 16** é o clipe pronto `public/paulo/joia.mp4` por cima do take 15.
 - **Take 23** não gera vídeo: uma varredura troca a sala suja pela limpa. Com a saída da roupa
   de cama ele ficou sem fala (2,2 s).
-- **Takes 06 e 27:** o celular fica na altura do peito, com os cotovelos dobrados. A primeira
-  versão vertical saiu com ela segurando o aparelho acima da cabeça.
+- **Takes 06 e 27:** o celular fica em pé (pedido do gestor em 2026-12-03), na altura do
+  peito, com os cotovelos dobrados.
+- **Selos de "feito":** "Lâmpada trocada", "Controle com pilhas", "Talheres completos" e
+  "Sifão e vaso consertados" (no animatic estava "Talheres resolvido").
 - **Fim:** depois da chegada dos hóspedes vêm só a passagem do tempo (takes 30a e 30b) e a
   avaliação (take 31).
 
@@ -111,14 +160,13 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
   sem marca nenhuma.
 - "Ventilador quebrado" é um ventilador de coluna. No depois ele aparece de pé e funcionando; a
   mancha do sofá simplesmente sumiu. O briefing não diz quem resolve os dois.
-- Nos takes 06 e 27 ela filma com o celular deitado.
+- A trilha (estilo e volume) e os efeitos sonoros.
 
 ## Pendências
 
-- **O gestor aprovar o animatic vertical.** É a condição para gastar com vídeo.
-- **O gestor escolher o modelo de sincronização labial** (A ou B, em `teste-labial/`).
-- **O gestor confirmar de ouvido** o sotaque e o "controle" do bloco 03.
-- Montagem final, trilha e efeitos (etapas 7 e 8).
+- **O gestor assistir ao vídeo** e dizer o que mudar. Trocar um take custa US$ 0,40.
+- **O gestor ouvir** a trilha, os efeitos e o "controle" do bloco 03 (o sotaque ele já confirmou).
+- Ninguém viu o vídeo num celular de verdade.
 
 ## Custos
 
@@ -128,5 +176,6 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
   teste labial B. Atlas Cloud, US$ 0,38 do teste labial A (o saldo voltou: em 2026-12-02 ela
   respondia `insufficient balance`). GPT Image em high, cerca de 38 imagens (os quadros
   verticais e as refeitas).
-- **Previsto para a etapa 5:** 27 takes no MAGI-2 a US$ 0,40, ou seja, US$ 10,80 por passada;
-  com as repetições, entre US$ 11 e 25.
+- **2026-12-03, produção:** Atlas Cloud, US$ 9,20 de MAGI-2 (23 takes de 5 s a US$ 0,08 por
+  segundo) e cerca de US$ 0,38 da boca do take 03. ElevenLabs, 900 créditos da trilha. GPT Image,
+  duas imagens (o celular em pé).

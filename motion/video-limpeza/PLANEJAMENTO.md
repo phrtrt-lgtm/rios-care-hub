@@ -5,8 +5,9 @@ RIOS Hospedagens · vertical 9:16 · 78,5 s · versão de 2026-12-03
 **Plano aprovado pelo gestor em 2026-12-02 (então com 90 s, em 16:9). Em 2026-12-03 ele pediu
 quatro mudanças, já aplicadas aqui e nos arquivos:** formato de celular em pé; vídeo gerado no
 MAGI-2; sem a parte da roupa de cama; sem o encerramento com frase e foto dos quatro (o vídeo
-termina na avaliação do hóspede). As etapas 0 a 4 estão refeitas assim (ver `README.md`). A
-versão de 90 s está no histórico do Git (commit `ef2e29fe`).
+termina na avaliação do hóspede). No mesmo dia ele respondeu "em pé, pode ser o A, sotaque
+certo" e **o vídeo foi produzido até o fim** (`video-limpeza.mp4`; ver `README.md`). A versão
+de 90 s do plano está no histórico do Git (commit `ef2e29fe`).
 
 Este documento responde aos nove entregáveis do briefing. No fim estão a situação de cada
 etapa, o custo estimado e as decisões que dependem de você. A seção 1 é o levantamento de
@@ -140,7 +141,7 @@ mínimo do MAGI-2) e cortado na edição.
 | Take | Tempo | Enquadramento e câmera | Ação e expressão | Pós |
 |---|---|---|---|---|
 | 04 | 0:13,4–0:15,1 | PG da sala, de dentro, olhando para a porta. Avanço curto. **Câmera-mestra** (repetida nos takes 23 e 28). | A porta abre e ela entra; para e olha em volta. Surpresa contida, sem drama. Luz fria. | — |
-| 06 | 0:15,1–0:18,0 | Por cima do ombro dela, celular na horizontal, na altura do peito, apontado para a sala. Giro lento. | Filma com calma, percorrendo a sala. Concentrada. | Selo REC e contador |
+| 06 | 0:15,1–0:18,0 | Por cima do ombro dela, celular em pé, na altura do peito, apontado para a sala. Giro lento. | Filma com calma, percorrendo a sala. Concentrada. | Selo REC e contador |
 | 05a–05d | 0:18,0–0:22,0 | Quatro detalhes de 0,6 a 1,7 s, na ordem da fala: lixo no chão, louça na pia, mancha no sofá, ventilador com a hélice caída. | Imagens paradas com leve movimento. | — |
 
 ### Cena 03 — Testes e conferência (0:22–0:31)
@@ -263,19 +264,20 @@ da maquete, da faxineira e do Paulo não são alterados.
 | 1 | **Áudio primeiro**: narração em blocos; medir as durações e travar a linha do tempo | ElevenLabs, voz clonada "Paulo Henrique Rios", `eleven_v4`, com o pedido de sotaque carioca | `audio/narracao-NN.mp3` | Feito (11 blocos) |
 | 2 | Apartamento no Blender por script; render-guia das câmeras | Blender + Python | `cenario/apartamento.blend`, `cenario/guias/` | Feito |
 | 3 | Quadro inicial de cada take, pintado no estilo do Paulo, **em pé** | GPT Image (edição com referências), `1008x1792` | `quadros/take-NN.webp` | Feito (33 quadros) |
-| 4 | **Animatic**: os quadros parados com a narração, as legendas e as interfaces em rascunho | Python + ffmpeg (`animatic/monta.py`) | `animatic.mp4` | Feito; **aguarda a aprovação do gestor** |
-| 5 | Movimento de cada microtake, a partir do quadro inicial | **MAGI-2** (Sand AI) no Atlas Cloud: `sand-ai/magi-2/image-to-video`, US$ 0,08 por segundo, mínimo de 5 s | `takes/take-NN.mp4` | Não começou |
-| 6 | Sincronização labial do Paulo nos takes 01 e 03, com o áudio da etapa 1 | OmniHuman 2.0 (Atlas) **ou** OmniHuman 1.5 (ElevenLabs): os dois testados em `teste-labial/`, o gestor escolhe | `takes/take-01.mp4`, `take-03.mp4` | Teste feito; aguarda a escolha |
-| 7 | Montagem e pós: cortes, interfaces, pontos de luz, rótulos, legendas | Remotion ou Python + ffmpeg | `video-limpeza.mp4` | — |
-| 8 | Trilha, efeitos e mixagem | ElevenLabs Music; ffmpeg | versão final | — |
+| 4 | **Animatic**: os quadros parados com a narração, as legendas e as interfaces em rascunho | Python + ffmpeg (`animatic/monta.py`) | `animatic.mp4` | Feito |
+| 5 | Movimento de cada microtake, a partir do quadro inicial | **MAGI-2** (Sand AI) no Atlas Cloud: `sand-ai/magi-2/image-to-video`, US$ 0,08 por segundo, mínimo de 5 s | `takes/take-NN.mp4` | Feito em 2026-12-03: 23 takes, um pedido cada, nenhum refeito |
+| 6 | Sincronização labial do Paulo nos takes 01 e 03, com o áudio da etapa 1 | OmniHuman 2.0 (Atlas) (o gestor escolheu o A; o B era o OmniHuman 1.5 da ElevenLabs, ver `teste-labial/`) | `takes/take-01.mp4`, `take-03.mp4` | Feito |
+| 7 | Montagem e pós: cortes, interfaces, pontos de luz, rótulos, legendas | Python + ffmpeg (`montagem/monta.py`) | `video-limpeza.mp4` e `video-limpeza-sem-legenda.mp4` | Feito (primeira versão) |
+| 8 | Trilha, efeitos e mixagem | ElevenLabs Music (`audio/trilha.mp3`); efeitos sintetizados no script | dentro do vídeo | Feito; **o gestor precisa ouvir** |
 
 **Por que o MAGI-2** (decisão do gestor em 2026-12-03: "é muito mais barato"). No Atlas ele
 custa US$ 0,08 por segundo e sai em 1080p; o take mínimo, de 5 s, custa US$ 0,40. O Seedance 2.5
 que usamos em novembro custou US$ 1,82 por clipe de 6 s em 720p. O `image-to-video` não tem
 parâmetro de formato: o vídeo sai no formato do quadro inicial, por isso os quadros já estão em
 pé. Ele também gera som; o som dele é descartado (a narração e os efeitos entram na etapa 8).
-**Ainda não gerei nenhum take com ele**: não sei como ele se sai com personagem estilizado nem
-se mantém o rosto. O primeiro teste custa US$ 0,40.
+**Resultado (2026-12-03):** segurou o estilo, o cenário e os personagens nos 23 takes; cada um
+levou de 3,5 a 5 minutos e saiu com 1080×1920, 25 quadros por segundo e 5,2 s. Os problemas que
+vi estão no `README.md`.
 
 **Por que essa ordem.** A etapa 4 é o ponto de aprovação barato: com os quadros e a narração
 você já vê o vídeo inteiro. Mudar um take ali custa uma imagem; depois da etapa 5 custa um
@@ -320,7 +322,7 @@ na etapa 1.
 | 03 | Close do Paulo em 3/4, mão no peito, sorriso leve. | Sincronização labial com `narracao-01c`. |
 | 04 | Sala vista de dentro, porta de entrada ao fundo abrindo, a faxineira na soleira; lixo no chão, sofá manchado, ventilador caído; luz fria de janela. | Avanço curto · ela entra, para e olha em volta, sobrancelhas erguidas. |
 | 05a–05d | Quatro quadros: (a) saco e embalagens no chão; (b) pilha de louça suja na pia; (c) mancha escura no assento do sofá; (d) ventilador de coluna com a hélice solta. | Deslocamento lateral mínimo em cada um · nada se move. Pode sair da pós (movimento sobre a imagem parada), sem gastar vídeo. |
-| 06 | Por cima do ombro da faxineira, celular na horizontal nas duas mãos, cotovelos dobrados, na altura do peito, apontado para a sala bagunçada, tela vazia. | Giro lento acompanhando · ela move o celular da esquerda para a direita. |
+| 06 | Por cima do ombro da faxineira, celular em pé nas duas mãos, cotovelos dobrados, na altura do peito, apontado para a sala bagunçada, tela vazia. | Giro lento acompanhando · ela move o celular da esquerda para a direita. |
 | 07 | Quarto: a faxineira com a mão no interruptor ao lado da porta, olhando para o teto; dois pontos de luz, um aceso e um apagado. | Câmera sobe para o teto · a luz apagada pisca duas vezes e apaga. |
 | 08 | Sala, de perfil: ela aponta o controle para a TV desligada. | Câmera parada · aperta duas vezes, nada acontece, ela olha para o controle. |
 | 09 | De cima: gaveta de cozinha aberta, divisória com poucos talheres e lugares vazios, a mão dela sobre os garfos. | Câmera parada · o dedo conta os garfos. |
@@ -373,25 +375,24 @@ na etapa 1.
 | Fichas e quadros (GPT Image, high) | Feitos. |
 | Apartamento e câmeras no Blender por script | Feito. O render é lento (sem placa de vídeo), o que basta para os guias. |
 | Narração na voz clonada | Feita, com sotaque carioca. |
-| Vídeo por IA (MAGI-2) | O Atlas Cloud lista o modelo e **voltou a ter saldo** (em 2026-12-02 respondia `insufficient balance`; em 2026-12-03 aceitou e cobrou o teste labial). Nenhum take gerado ainda. O MAGI-2 também existe na Higgsfield, mas lá a conta tem só 15,79 créditos (um take de 5 s custa 12,5). |
-| Sincronização labial | Duas opções geradas com a primeira frase, para escolher (`teste-labial/`). |
-| Montagem | O animatic sai por Python + ffmpeg; a montagem final pode ir pelo mesmo caminho. Remotion não foi testado aqui. |
-| Trilha e efeitos | Dá para gerar. |
+| Vídeo por IA (MAGI-2) | Feito no Atlas Cloud (que voltou a ter saldo em 2026-12-03): 23 takes. O MAGI-2 também existe na Higgsfield, mas lá a conta tem só 15,79 créditos (um take de 5 s custa 12,5). |
+| Sincronização labial | Feita no modelo A (OmniHuman 2.0), nos takes 01 e 03. |
+| Montagem | Feita por Python + ffmpeg (`montagem/monta.py`). Remotion não foi usado. |
+| Trilha e efeitos | Trilha gerada na ElevenLabs; efeitos (três notas do "resolvido", estalo de mensagem, sopro da virada) sintetizados no script. |
 | **Ouvir** | Não ouço áudio. Confiro duração, chiado e vogal por medição; se a voz e a trilha soam bem, é você quem diz. |
 
-**Custo estimado da etapa de vídeo.** São 27 takes gerados no MAGI-2 (02, 04, 05a–05d, 06 a
-15, 17 a 22, 26, 27, 28, 29b e 31; os takes 16, 23 e 30 não geram vídeo). A US$ 0,40 cada
-(5 s), uma passada custa **US$ 10,80**; com as repetições, entre US$ 11 e 25. Se os quatro
-closes do take 05 saírem da pós, são 23 takes e US$ 9,20 por passada. Sincronização labial dos
-takes 01 e 03: cerca de US$ 0,40 cada no OmniHuman 2.0, ou uns 4.000 créditos da ElevenLabs
-cada no OmniHuman 1.5. Trilha: não sei o preço ainda.
+**Custo da etapa de vídeo (2026-12-03).** 23 takes no MAGI-2 (02, 04, 06 a 15, 17 a 22, 26,
+27, 28, 29b e 31), a US$ 0,40 cada: **US$ 9,20**, numa passada só. Os quatro closes do take 05
+e os takes 23 e 30 não viraram vídeo (o movimento é feito na montagem) e o take 16 é o clipe
+pronto do joinha. Sincronização labial: US$ 0,38 por frase no OmniHuman 2.0 (takes 01 e 03).
+Trilha: 900 créditos da ElevenLabs.
 
 **Decisões**
 
 | # | Decisão | Situação |
 |---|---|---|
 | 1 | Personagens | Fechado: Kaique opção 3 (sem boné), Gabriel 4A. |
-| 2 | Narração | Fechado: voz clonada, com sotaque carioca. Falta você confirmar de ouvido. |
+| 2 | Narração | Fechado: voz clonada, com sotaque carioca. O gestor ouviu e confirmou o sotaque em 2026-12-03. |
 | 3 | Formato | Fechado em 2026-12-03: vertical, de celular em pé. |
 | 4 | `.blend` da maquete | Não existe; o apartamento foi montado a partir da planta do `apto2`. |
 | 5 | Sofá manchado e ventilador quebrado no "depois" | **Aberto.** No quadro limpo a mancha sumiu e o ventilador está de pé. Preciso do procedimento real (quem limpa o sofá, quem troca o ventilador), para o vídeo não ensinar errado. |
@@ -399,8 +400,9 @@ cada no OmniHuman 1.5. Trilha: não sei o preço ainda.
 | 7 | Hóspedes | **Aberto.** Usei uma família de quatro (casal, filha adolescente, filho de uns 10 anos). |
 | 8 | Logo | Paulo, Kaique e Gabriel com o logo da RIOS; a faxineira e o encanador sem. |
 | 9 | Modelo de vídeo | Fechado em 2026-12-03: MAGI-2. |
-| 10 | Modelo de sincronização labial | **Aberto:** A (OmniHuman 2.0) ou B (OmniHuman 1.5), ver `teste-labial/`. |
-| 11 | Celular na horizontal nos takes 06 e 27 | **Aberto.** O vídeo de entrega da faxineira é filmado deitado ou em pé? |
+| 10 | Modelo de sincronização labial | Fechado em 2026-12-03: A (OmniHuman 2.0). |
+| 11 | Celular nos takes 06 e 27 | Fechado em 2026-12-03: em pé (os dois quadros foram refeitos). |
 
-**Próximo passo:** você aprova o animatic vertical e escolhe A ou B; só então entra o gasto com
-vídeo, começando por um take de teste no MAGI-2 (US$ 0,40).
+**Próximo passo:** você assiste a `video-limpeza.mp4` e diz o que mudar. Trocar um take custa
+US$ 0,40; mexer em legenda, interface, corte, trilha ou efeito não custa nada (é só rodar a
+montagem de novo).
