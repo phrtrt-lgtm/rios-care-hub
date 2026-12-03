@@ -44,5 +44,11 @@ como foi feito com a faxineira.
   ferramentas vermelha e chave de cano. Sem marca nenhuma.
 - `hospedes/familia.webp`: pai, mãe, filha adolescente e filho de uns 10 anos, com quatro malas
   de bordo (azul-marinho, terracota, azul-claro e laranja). Escolha minha; o briefing só diz "hóspedes".
+- `higienizadora/frente.webp` (2026-12-03, pedido do gestor: "preciso de um personagem para
+  higienizar o sofá"): profissional da equipe de higienização que o Gabriel agenda. Mulher de uns
+  30 anos, pele morena, cabelo cacheado preso no alto com faixa azul-clara, macacão branco de
+  manga curta com gola, punhos e listra lateral azul-claros, luvas de borracha azul-claras, tênis
+  branco e a extratora (máquina branca e azul-clara com bocal transparente). Terceirizada, sem
+  marca nenhuma. Ser mulher e o uniforme são escolhas minhas.
 
 O que foi feito com elas está em `motion/video-limpeza/README.md`.

@@ -50,15 +50,18 @@ BLOCOS = [
     ("03", 8.88, [("Depois, teste tudo.", 0, 2.0), ("Luzes: uma lâmpada queimada.", 2.1, 4.45),
                   ("Controle: a TV não liga.", 4.5, 6.82), ("Gaveta: faltam talheres.", 6.85, 8.88)],
      [("07", 0), ("08", 4.5), ("09", 6.85)]),
-    ("04", 5.25, [("Avise a equipe no WhatsApp e peça a reposição ao Kaique.", 0, 3.54), ("Sofá e ventilador também.", 3.56, 5.25)],
-     [("10", 0), ("11", 3.55)]),
+    ("04", 4.75, [("Avise a equipe no WhatsApp e peça a reposição ao Kaique.", 0, 3.44), ("O ventilador também.", 3.47, 4.75)],
+     [("10", 0), ("11", 3.45)]),
     ("05", 7.63, [("O Kaique chega com a sacola de finalização.", 0, 2.65), ("Troca a lâmpada, põe pilhas no controle", 2.72, 4.98),
                   ("e completa os talheres.", 5.04, 6.55), ("Resolvido!", 6.64, 7.63)],
      [("12", 0), ("13", 2.7), ("14", 3.85), ("15", 5.0), ("16", 6.55)]),
-    ("06", 6.35, [("No banheiro, sifão vazando e vaso entupido.", 0, 3.4), ("Registre e chame o Gabriel, da manutenção.", 3.52, 6.35)],
-     [("17", 0), ("18", 2.1), ("19", 3.45)]),
-    ("07a", 1.93, [("O Gabriel aciona o encanador.", 0, 1.85)], [("20", 0)]),    # depois da fala o take do Gabriel segue inteiro (ver RESPIRO)
-    ("07b", 3.74, [("Você recebe o profissional e segue a limpeza enquanto ele resolve.", 0.1, 3.5)], [("21", 0), ("22", 2.45)]),
+    ("06", 8.20, [("No banheiro, sifão vazando e vaso entupido.", 0, 3.3), ("Registre e chame o Gabriel, da manutenção.", 3.44, 6.04),
+                  ("O sofá manchado também vai pra ele.", 6.08, 8.20)],
+     [("17", 0), ("18", 2.0), ("19", 3.35), ("05s", 6.05)]),   # 05s: a mancha do sofá, com a mensagem para o Gabriel
+    ("07a", 4.05, [("O Gabriel aciona o encanador", 0, 1.74), ("e agenda a higienização do sofá.", 1.76, 4.05)], [("20", 0)]),   # o take do Gabriel entra inteiro
+    ("07b", 6.92, [("Você recebe os profissionais e segue a limpeza enquanto eles resolvem:", 0.2, 3.94),
+                   ("o encanador no banheiro,", 3.96, 5.32), ("a higienização no sofá.", 5.36, 6.92)],
+     [("21", 0), ("22", 2.9), ("24", 5.34), ("25", 8.9)]),     # 24 e 25 seguem depois da fala, só com trilha (ver RESPIRO)
     (None, VIRADA, [], [("23", 0)]),   # a sala passa do antes para o depois, só com trilha
     ("09", 4.44, [("Revise cômodo por cômodo. Tudo certo?", 0, 2.85), ("Grave o vídeo de entrega.", 3.0, 4.44)],
      [("26", 0), ("27", 2.95)]),
@@ -68,7 +71,9 @@ BLOCOS = [
 ]
 
 # segundos só com trilha depois da fala do bloco, além da pausa normal
-RESPIRO = {"07a": 2.7,     # o Gabriel ajeita os óculos, liga e gesticula: o take entra inteiro (pedido do gestor)
+RESPIRO = {"04": 0.4,      # a resposta do Kaique
+           "07a": 0.6,     # o Gabriel ajeita os óculos, liga e gesticula: o take entra inteiro (pedido do gestor)
+           "07b": 4.5,     # a higienização do sofá: a mancha saindo e o sofá limpo
            "09": 0.5}      # ela filmando a sala arrumada
 
 # take: (segundo do clipe em que o trecho começa, velocidade). Sem entrada aqui: (0, 1).
@@ -84,11 +89,13 @@ CLIPE = {
     "31": (0.3, 1.0),       # as cinco estrelas e o toque em Publicar; depois o último quadro fica parado (CONGELA)
     "16": (0.48, 1.0),      # o "Resolvido!" começa a 0,5 s do clipe; o trecho abre um pouco antes da palavra
     "22": (0.5, 1.0), "27": (0.3, 1.0),
+    "24": (0.0, 0.82),      # só os primeiros 2,9 s: depois a espuma escorre do sofá
     "28": (0.4, 1.3),       # entram, param e sorriem
 }
 CONGELA = {"31"}                           # trecho mais longo que o clipe: segura o último quadro em vez de desacelerar
 LABIAL = {"01", "03"}                      # boca sincronizada: sempre em velocidade 1, alinhada ao início da fala
-PARADOS = {"05a", "05b", "05c", "05d", "23", "30a", "30b"}   # não viram vídeo: movimento feito aqui
+PARADOS = {"05a", "05b", "05c", "05d", "05s", "23", "30a", "30b"}   # não viram vídeo: movimento feito aqui
+MESMO_QUADRO = {"05s": "05c"}              # trecho que reaproveita o quadro de outro, com outra interface
 
 INTERFACE = {
     "01": ("nome", "Paulo · RIOS Hospedagens"),
@@ -99,8 +106,12 @@ INTERFACE = {
     "12": ("rotulo", "Sacola de finalização"),
     "13": ("feito", "Lâmpada trocada"), "14": ("feito", "Controle com pilhas"), "15": ("feito", "Talheres completos"),
     "19": ("conversa", ("Gabriel · Manutenção", ["2 fotos", "Sifão da pia vazando e vaso entupido"])),
-    "20": ("resposta", "Chamando: encanador"),
+    "05s": ("conversa", ("Gabriel · Manutenção", ["1 foto", "Sofá manchado: precisa higienizar"])),
+    # balões que entram um depois do outro: (segundo do trecho, texto)
+    "20": ("respostas", [(0.0, "Chamando: encanador"), (1.9, "Agendando: higienização do sofá")]),
     "22": ("feito", "Sifão e vaso consertados"),
+    "24": ("rotulo", "Higienização do sofá"),
+    "25": ("feito", "Sofá higienizado"),
     # pontos de luz: o centro de cada cômodo no começo e no fim do trecho (a câmera gira em volta da maquete)
     "26": ("pontos", [((0.30, 0.35), (0.40, 0.34)), ((0.49, 0.33), (0.58, 0.33)), ((0.58, 0.43), (0.62, 0.41)), ((0.70, 0.48), (0.73, 0.48)),
                       ((0.33, 0.55), (0.31, 0.54)), ((0.57, 0.60), (0.54, 0.60)), ((0.80, 0.58), (0.78, 0.60)), ((0.88, 0.68), (0.84, 0.70))]),
@@ -115,7 +126,7 @@ def duracao(arq):
 
 
 def quadro(nome):
-    im = Image.open(os.path.join(BASE, "quadros", f"take-{nome}.webp")).convert("RGB")
+    im = Image.open(os.path.join(BASE, "quadros", f"take-{MESMO_QUADRO.get(nome, nome)}.webp")).convert("RGB")
     esc = max(L * 1.08 / im.width, A * 1.08 / im.height)
     return im.resize((round(im.width * esc), round(im.height * esc)), Image.LANCZOS)
 
@@ -147,6 +158,10 @@ trechos[0] = (trechos[0][0], 0.0, trechos[0][2])
 trechos[-1] = (trechos[-1][0], trechos[-1][1], TOTAL)
 N = round(TOTAL * FPS)
 print(f"duração total: {TOTAL:.2f} s, {len(trechos)} trechos, {N} quadros")
+if "--so-tempos" in sys.argv:                      # só mostra a linha do tempo, sem montar nada
+    for tk, a, b in trechos:
+        print(f"  {a:6.2f} - {b:6.2f}  ({b - a:4.2f} s)  take {tk}")
+    sys.exit(0)
 
 # ---------------------------------------------------------------- fontes de imagem
 parados = {tk: quadro(tk) for tk in PARADOS}
@@ -260,11 +275,20 @@ def interface(take, prog, seg, tt):
         caixa(d, (L // 2, E(120) - sobe), "✓  " + dado, F["feito"], (46, 140, 87, 240), ancora="ma")
         if take != "16":
             marca(("feito", take), tt, "nota", {"13": 0, "14": 1, "15": 2}.get(take, 2))
-        if take == "22":
+        if take in ("22", "25"):
             marca(("ok", take), tt, "ok")
     elif tipo == "resposta":
         caixa(d, (L - E(40), E(130) - sobe), dado, F["resp"], (37, 150, 90, 240), ancora="ra", raio=22)
         marca(("resp", take), tt, "pop")
+    elif tipo == "respostas":
+        for k, (quando, texto) in enumerate(dado):
+            if seg >= quando:
+                e2 = suave((seg - quando) / 0.25)
+                cam2 = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+                caixa(ImageDraw.Draw(cam2), (L - E(40), E(130) + E(66) * k - round((1 - e2) * E(18))), texto, F["resp"], (37, 150, 90, 240), ancora="ra", raio=22)
+                cam2.putalpha(cam2.getchannel("A").point(lambda v: round(v * e2)))
+                cam = Image.alpha_composite(cam, cam2)
+                marca(("resp", take, k), tt, "pop")
     elif tipo == "rec":
         if int(seg * 2) % 2 == 0:
             d.ellipse((E(50), E(116), E(78), E(144)), fill=(220, 40, 40, 255))
@@ -307,7 +331,7 @@ def interface(take, prog, seg, tt):
             cam2.putalpha(cam2.getchannel("A").point(lambda v: round(v * e2)))
             cam = Image.alpha_composite(cam, cam2)
             marca("publicada", tt, "ok")
-    if entra < 1 and tipo not in ("pontos", "rec", "toque", "publicada"):
+    if entra < 1 and tipo not in ("pontos", "rec", "toque", "publicada", "respostas"):
         cam.putalpha(cam.getchannel("A").point(lambda v: round(v * entra)))
     return cam
 
@@ -445,6 +469,9 @@ for tt, tipo, i in sorted(eventos):
 
 # trilha: baixa sob a fala, sobe nos trechos sem fala, some no fim
 trilha = os.path.join(BASE, "audio", "trilha.mp3")
+estendida = os.path.join(BASE, "audio", "trilha-estendida.mp3")    # feita por audio/estende-trilha.py
+if os.path.exists(trilha) and os.path.exists(estendida) and duracao(trilha) - 0.7 < TOTAL:
+    trilha = estendida                             # vídeo mais longo que a música: usa a versão com um trecho repetido
 if os.path.exists(trilha):
     sobra = duracao(trilha) - 0.7 - TOTAL          # a música acaba uns 0,7 s antes do fim do arquivo
     m = le(trilha, max(0.9, (duracao(trilha) - 0.7) / (TOTAL - 0.2))) if sobra < 0 else le(trilha)   # vídeo mais longo: estica a trilha (até 10%)

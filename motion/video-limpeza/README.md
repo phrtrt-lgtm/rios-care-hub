@@ -23,30 +23,55 @@ substituídos; agora têm 81,7 s). Ele pediu seis coisas e todas entraram:
 2. **Ao chegar, ela filma só se houver problema**: o bloco 02 foi regravado ("Se tiver algum
    problema, filme antes de tocar em qualquer coisa").
 3. **O take do Gabriel entra inteiro** (5,1 s): o bloco 07 foi cortado na pausa (`narracao-07a`
-   e `-07b`; o `narracao-07.mp3` inteiro continua na pasta) e há 2,7 s só com a trilha entre os
-   dois (`RESPIRO` em `montagem/monta.py`).
+   e `-07b`) e havia 2,7 s só com a trilha entre os dois (`RESPIRO` em `montagem/monta.py`; na
+   terceira versão a fala do 07a ficou mais longa e o respiro caiu para 0,6 s).
 4. **O Paulo do "Resolvido!"** (take 16) deixou de ser o clipe do portal por cima da cena e
    virou um take próprio, no estilo do vídeo, com a boca sincronizada.
 5. **A foto do sifão** (take 19) foi refeita com o celular virado para o lado certo.
 6. **Telas de celular de verdade** nos takes 10, 19 e 31, no lugar das telas pretas (seção
    "Telas de celular").
 
-**O gestor ainda não viu a segunda versão.** E eu não ouço: as falas novas, a trilha, os efeitos
-e a mistura do som foram conferidos só por medida (ver "Som").
+**Terceira versão, no mesmo dia: a higienização do sofá** (os dois arquivos foram substituídos
+de novo; agora têm 91,5 s). O gestor explicou: "o sofá manchado deve ser informado ao Gabriel,
+pois é ele quem agenda com a equipe de higienização", pediu um personagem para higienizar o sofá
+e o take da higienização, e liberou passar de 1min30. O que entrou:
+
+1. **O sofá saiu do aviso ao Kaique.** Bloco 04 regravado: "Avise a equipe no WhatsApp e peça a
+   reposição ao Kaique. O ventilador também." (o ventilador ficou com o Kaique: escolha minha).
+2. **O sofá vai para o Gabriel.** Bloco 06 regravado, com a frase "O sofá manchado também vai pra
+   ele." sobre o quadro da mancha (`05s` na montagem: o quadro do take 05c com outra conversa).
+3. **O Gabriel agenda a higienização.** Bloco 07a: "O Gabriel aciona o encanador e agenda a
+   higienização do sofá.", com dois balões no take dele. Bloco 07b: "Você recebe os profissionais
+   e segue a limpeza enquanto eles resolvem: o encanador no banheiro, a higienização no sofá."
+4. **Personagem nova:** a higienizadora (`motion/equipe/higienizadora/`), sem logotipo.
+5. **Take novo: 24** (ela tirando a mancha com a extratora), gerado no MAGI-2 **pela Higgsfield**,
+   porque a fila da Atlas travou de novo. Entram só os primeiros 2,9 s (depois a espuma escorre
+   do sofá). **O 25 (o sofá limpo) ainda é quadro parado com aproximação de câmera**: o pedido
+   ficou preso na Atlas. Os dois passam só com trilha, depois da fala (`RESPIRO["07b"]`). O
+   take 21 (maquete) continua o antigo, sem a higienizadora: o quadro novo, com ela no sofá,
+   está em `quadros/pendentes/take-21.webp`.
+6. **Trilha estendida:** a música tem 80 s e o vídeo passou disso. `audio/estende-trilha.py`
+   repete um trecho de quatro compassos e grava `audio/trilha-estendida.mp3` (ver "Som").
+
+O `narracao-07.mp3` inteiro saiu da pasta (está no histórico do Git).
+
+**O gestor ainda não viu a terceira versão**, nem confirmou de ouvido a segunda. E eu não ouço:
+as falas novas, a trilha (e a emenda dela), os efeitos e a mistura do som foram conferidos só
+por medida (ver "Som").
 
 ## Pastas
 
 | Pasta | O que tem |
 |---|---|
-| `audio/` | `trilha.mp3` (ElevenLabs Music, 80 s, instrumental) e a narração do Paulo em 11 blocos (`narracao-01a.mp3` … `narracao-10.mp3`; não existem a 08 nem a 11, que saíram do roteiro), voz clonada "Paulo Henrique Rios" da ElevenLabs, modelo `eleven_v4`, **com o pedido de sotaque carioca**. `mede-chiado.py` e `mede-vogal.py` são as duas conferências por medida (ver "Voz"). |
+| `audio/` | `trilha.mp3` (ElevenLabs Music, 80 s, instrumental), `trilha-estendida.mp3` (a mesma com um trecho repetido, 89,6 s, feita por `estende-trilha.py`) e a narração do Paulo em 12 blocos (`narracao-01a.mp3` … `narracao-10.mp3`; não existem a 08 nem a 11, que saíram do roteiro), voz clonada "Paulo Henrique Rios" da ElevenLabs, modelo `eleven_v4`, **com o pedido de sotaque carioca**. `mede-chiado.py` e `mede-vogal.py` são as duas conferências por medida (ver "Voz"). |
 | `cenario/` | `monta.py` monta o apartamento de 2 quartos no Blender a partir da planta da maquete (`motion/maquete/modelos/apto2.py`) e renderiza um guia por câmera em `guias/`. `pintados/` são os cenários pintados no estilo do filme; os que valem para o vídeo são os verticais: `mestra-v.webp` (sala limpa), `mestra-suja-v.webp` (a sala como o hóspede deixou) e `maquete-v.webp`. Os horizontais ficaram como fonte. |
-| `quadros/` | 33 quadros em pé (1008×1792), um por take: é a imagem inicial de cada take para a IA de vídeo. `take-23-antes.webp` e `take-23.webp` são o par da virada. |
+| `quadros/` | 35 quadros em pé (1008×1792), um por take: é a imagem inicial de cada take para a IA de vídeo. `take-23-antes.webp` e `take-23.webp` são o par da virada. |
 | `animatic/` | `monta.py` junta quadros, narração, legendas e as interfaces em rascunho e grava `../animatic.mp4` (720×1280). `linha-do-tempo.txt` sai do mesmo script, com o tempo de cada take. |
 | `teste-labial/` | A primeira frase do Paulo em dois modelos de sincronização labial, lado a lado (README lá). O gestor escolheu o A. |
-| `takes/` | Os 26 clipes do vídeo: 23 do MAGI-2 e os três de boca sincronizada (`take-01`, `take-03`, `take-16`). Os do MAGI-2 estão recomprimidos (x264, crf 21), com o som que o modelo gerou, que não é usado. |
+| `takes/` | Os 27 clipes do vídeo: 24 do MAGI-2 (o `take-24` veio pela Higgsfield, sem som) e os três de boca sincronizada (`take-01`, `take-03`, `take-16`). Os do MAGI-2 estão recomprimidos (x264, crf 21), com o som que o modelo gerou, que não é usado. |
 | `montagem/` | `monta.py` faz o vídeo final: clipes, quadros parados, interfaces, legenda, narração, trilha e efeitos. |
 
-Personagens: `motion/equipe/` (Paulo, faxineira sem logotipo, Kaique, Gabriel, encanador, família de hóspedes).
+Personagens: `motion/equipe/` (Paulo, faxineira sem logotipo, Kaique, Gabriel, encanador, higienizadora, família de hóspedes).
 
 ## Como refazer
 
@@ -56,6 +81,8 @@ Personagens: `motion/equipe/` (Paulo, faxineira sem logotipo, Kaique, Gabriel, e
 python3 motion/video-limpeza/animatic/monta.py                                # animatic.mp4
 python3 motion/video-limpeza/montagem/monta.py                                # video-limpeza.mp4 (2 minutos)
 python3 motion/video-limpeza/montagem/monta.py --sem-legenda                  # video-limpeza-sem-legenda.mp4
+python3 motion/video-limpeza/montagem/monta.py --so-tempos                    # só a linha do tempo, sem montar
+python3 motion/video-limpeza/audio/estende-trilha.py 9.6                      # trilha-estendida.mp3
 ```
 
 A montagem usa a mesma linha do tempo do animatic. De cada clipe de 5,2 s só entra um trecho:
@@ -65,11 +92,11 @@ metade. Trocar legenda, rótulo, corte, trilha ou efeito é mexer no script e ro
 gasto.
 
 O animatic lê a duração real de cada áudio: trocar um `narracao-NN.mp3` e rodar de novo já
-reposiciona os cortes e as legendas. No animatic (que usa o bloco 07 inteiro e
-6,5 s de fim) a conta fecha em 77,5 s. No vídeo a narração soma 62,7 s; com 0,45 s de
-respiro entre blocos (`PAUSA`), os respiros extras (`RESPIRO`: 2,7 s do Gabriel e 0,5 s da
-gravação de entrega), 2,2 s da virada sem fala (`VIRADA`) e 7,0 s do fim com a avaliação
-(`FINAL`), fecha em 81,7 s.
+reposiciona os cortes e as legendas. No vídeo (terceira versão) a narração soma 69,7 s; com
+0,45 s de respiro entre blocos (`PAUSA`), os respiros extras (`RESPIRO`: 0,4 s da resposta do
+Kaique, 0,6 s do Gabriel, 4,5 s da higienização do sofá e 0,5 s da gravação de entrega), 2,2 s
+da virada sem fala (`VIRADA`) e 7,0 s do fim com a avaliação (`FINAL`), fecha em 91,5 s. O
+animatic não tem os respiros e mostra os takes 24 e 25 como quadros parados.
 
 Quadros: GPT Image (`gpt-image-2.6-sunburst`, `quality: high`, `/v1/images/edits`). **O tamanho
 precisa ser múltiplo de 16: em pé, 9:16 é `1008x1792`** (deitado, `1792x1008`; 1920×1080 é
@@ -160,7 +187,15 @@ palavra do clipe cai em 43,65 s do vídeo, onde a narração diz "Resolvido!".
 - **Trilha:** `audio/trilha.mp3`, ElevenLabs Music (`eleven_music_v2_5`), pedido de violão de
   nylon, shaker, piano elétrico e baixo, instrumental. A transcrição automática não achou letra
   cantada, mas **ninguém ouviu ainda**. Na montagem ela fica 19 dB abaixo da voz enquanto ele
-  fala e sobe 9 dB onde não há fala (a virada e a avaliação).
+  fala e sobe 9 dB onde não há fala (a higienização do sofá, a virada e a avaliação).
+- **Trilha estendida (terceira versão):** o vídeo passou dos 80 s da música. Em vez de gerar
+  outra (seria uma música diferente da que o gestor já ouviu), `audio/estende-trilha.py` procura
+  na parte calma os dois instantes mais parecidos a cerca de 9,6 s um do outro (quatro compassos a
+  100 batidas por minuto) e volta de um para o outro com uma fusão de 60 ms: o trecho de 37,0 s a
+  46,6 s toca duas vezes e a trilha passa a 89,6 s. A montagem usa `trilha-estendida.mp3` quando
+  o vídeo é mais longo que a original e ainda a estica 2,6% para acabar junto. Conferido por
+  medida: semelhança de 0,995 entre os dois lados da emenda, nenhum degrau na onda e as batidas
+  seguem de 0,60 em 0,60 s através dela. **Ninguém ouviu a emenda.**
 - **Efeitos:** sintetizados no script, sem arquivo: três notas para o "resolvido" (joinha e
   encanador), uma nota por item consertado, por ponto de luz e por estrela, um estalo por
   mensagem e um sopro na virada. São baixos de propósito.
@@ -214,16 +249,28 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
 - Hóspedes: família de quatro (pai, mãe, filha adolescente, filho de uns 10 anos).
 - Logotipo: Paulo, Kaique e Gabriel com o logo da RIOS; a faxineira sem (briefing); o encanador
   sem marca nenhuma.
-- "Ventilador quebrado" é um ventilador de coluna. No depois ele aparece de pé e funcionando; a
-  mancha do sofá simplesmente sumiu. O briefing não diz quem resolve os dois.
+- "Ventilador quebrado" é um ventilador de coluna. No depois ele aparece de pé e funcionando. A
+  fala manda avisar o Kaique ("O ventilador também."): o gestor só falou do sofá, e deixei o
+  ventilador onde estava. Se for com o Gabriel, é regravar os blocos 04 e 06.
+- A higienizadora: mulher, macacão branco com azul-claro, sem logotipo; e a ordem da cena (o
+  encanador termina e depois vem a higienização, só com trilha).
 - A trilha (estilo e volume) e os efeitos sonoros.
 
 ## Pendências
 
-- **O gestor assistir à segunda versão** e dizer o que mudar. Trocar um take custa US$ 0,40.
-- **O gestor ouvir** as duas falas regravadas (blocos 02 e 09), a trilha, os efeitos e o
-  "controle" do bloco 03. Ele assistiu à primeira versão e não reclamou do som.
+- **O gestor assistir à terceira versão** e dizer o que mudar. Trocar um take custa US$ 0,40.
+- **O gestor ouvir** as falas regravadas (blocos 02 e 09 na segunda versão; 04, 06, 07a e 07b na
+  terceira), a trilha com a emenda, os efeitos e o "controle" do bloco 03. Ele assistiu às duas
+  primeiras versões e não reclamou do som.
 - **Takes 06, 27 e 11 com a tela ligada** (quadros prontos em `quadros/pendentes/`).
+- **Take 25 (o sofá limpo) em vídeo** e **take 21 (maquete) com a higienizadora**: pedidos presos
+  na fila do MAGI-2 da Atlas em 2026-12-03 (ids `634107c9d08e40a6be8e1f7e9b380b25` e
+  `334fab5435f94426b1da254a416c3925`; também o 24, `4429460dacd94227a6f70639408c4a87` e
+  `8eb5c796cbdf4bce99ce32984b712af3`, que não é mais preciso). Enquanto `charge_status` é
+  `pending` nada é cobrado; se completarem, a Atlas cobra US$ 0,40 de cada. Para usar: salvar em
+  `takes/take-25.mp4` (e `take-21.mp4`, trocando também `quadros/take-21.webp`) e rodar a
+  montagem. A Higgsfield ficou com 3,29 créditos (um take custa 12,5).
+- **O gestor confirmar o ventilador**: a fala manda avisar o Kaique.
 - Ninguém viu o vídeo num celular de verdade.
 
 ## Custos
@@ -241,3 +288,8 @@ transcrição com tempo por palavra (`whisper-1`, `timestamp_granularities[]=wor
   e duas versões do 31) e cerca de US$ 0,38 da boca do take 16. ElevenLabs, 584 créditos (blocos
   02 e 09, duas tomadas cada). GPT Image, oito imagens. Nove pedidos de MAGI-2 ficaram travados,
   sem cobrança.
+- **2026-12-03, terceira versão (higienização do sofá):** ElevenLabs, 1.110 créditos (blocos 04,
+  06, 07a e 07b, duas tomadas cada; ficou a primeira). GPT Image, quatro imagens (a ficha da
+  higienizadora, os quadros 24 e 25 e a maquete com ela). Higgsfield, 12,5 créditos (take 24 no
+  MAGI-2). Atlas Cloud, nada cobrado: quatro pedidos de MAGI-2 presos na fila. A trilha não foi
+  gerada de novo (emenda feita por script).

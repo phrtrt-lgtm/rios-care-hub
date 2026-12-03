@@ -1,6 +1,6 @@
 # Vídeo de treinamento da limpeza — planejamento
 
-RIOS Hospedagens · vertical 9:16 · 81 s · versão de 2026-12-03 (segunda)
+RIOS Hospedagens · vertical 9:16 · 91 s · versão de 2026-12-03 (terceira)
 
 **Plano aprovado pelo gestor em 2026-12-02 (então com 90 s, em 16:9). Em 2026-12-03 ele pediu
 quatro mudanças, já aplicadas aqui e nos arquivos:** formato de celular em pé; vídeo gerado no
@@ -15,6 +15,14 @@ Gabriel entra inteiro; o Paulo do "Resolvido!" no mesmo estilo do resto; a foto 
 celular virado para o lado certo; e as telas de celular deixam de ser pretas (ver seção 7,
 "Telas de celular"). Onde este documento ainda fala em tela vazia, cartão de avaliação ou joinha
 pronto, vale o que está na seção 10.
+
+**Terceira versão, no mesmo dia: a higienização do sofá.** O gestor explicou o procedimento: "o
+sofá manchado deve ser informado ao Gabriel, pois é ele quem agenda com a equipe de
+higienização", pediu um personagem para higienizar o sofá e o take da higienização, "mesmo que
+isso aumente o tempo de vídeo" (pode passar de 1min30). O sofá saiu do aviso ao Kaique e foi
+para o Gabriel, entrou a higienizadora (`motion/equipe/higienizadora/`) e voltaram a existir os
+takes 24 e 25 (o 25, por enquanto, como quadro parado). O vídeo ficou com 91,5 s. Detalhes na
+seção 10.
 
 Este documento responde aos nove entregáveis do briefing. No fim estão a situação de cada
 etapa, o custo estimado e as decisões que dependem de você. A seção 1 é o levantamento de
@@ -95,6 +103,16 @@ continuarem com o mesmo nome: por isso não existem a narração 08 nem a 11, ne
 | 10 Hóspedes | 1:06–1:11 | 5,1 s | Quatro hóspedes entram, cada um com a mala de bordo, e se encantam | — |
 | 11 Avaliação | 1:11–1:18,5 | 7,5 s | Passagem do tempo; o hóspede publica a avaliação de cinco estrelas. **O vídeo termina aqui.** | Estrelas e o comentário |
 
+**Terceira versão (91,5 s).** A tabela acima é a do animatic da primeira versão. O que mudou
+nas cenas 04, 06 e 07, com os tempos do vídeo (`python3 montagem/monta.py --so-tempos` mostra a
+linha do tempo inteira):
+
+| Cena | Tempo | O que acontece | Na tela (pós) |
+|---|---|---|---|
+| 04 Aviso ao Kaique | 0:32–0:38 | A reposição e o ventilador vão para o Kaique. **O sofá não vai mais para ele.** | A conversa está na tela do celular |
+| 06 Hidráulica e sofá | 0:45–0:54 | Sifão e vaso; ela registra e chama o Gabriel. **"O sofá manchado também vai pra ele"**, sobre a mancha do sofá. | Conversa com o Gabriel: fotos do banheiro e, depois, "Sofá manchado: precisa higienizar" |
+| 07 Manutenção | 0:54–1:11 | O Gabriel aciona o encanador **e agenda a higienização do sofá**. Na maquete, os três trabalham ao mesmo tempo. O encanador termina no banheiro; a higienizadora tira a mancha do sofá e mostra o sofá limpo (os dois últimos takes só com trilha). | Balões "Chamando: encanador" e "Agendando: higienização do sofá"; selos "Sifão e vaso consertados", "Higienização do sofá" e "Sofá higienizado" |
+
 **Saíram em 2026-12-03, a pedido do gestor:** a parte da roupa de cama (antiga cena 08, "o padrão
 RIOS": lençol, travesseiros, manta e toalhas em cruz) e o encerramento com a frase da marca e a
 foto dos quatro juntos (antigo take 32).
@@ -103,18 +121,20 @@ foto dos quatro juntos (antigo take 32).
 
 ## 4. Narração completa do Paulo
 
-153 palavras em 12 arquivos, 62,7 s de fala; com 0,45 s de respiro entre blocos e os trechos sem
-fala (o Gabriel ao telefone, a virada e a avaliação) o vídeo fecha em 81,2 s.
+173 palavras em 12 arquivos, 69,7 s de fala (terceira versão); com 0,45 s de respiro entre
+blocos e os trechos sem fala (o Gabriel ao telefone, a higienização do sofá, a virada e a
+avaliação) o vídeo fecha em 91,5 s.
 
 | Bloco | Texto | Palavras |
 |---|---|---|
 | 01a, 01b, 01c (na câmera) | "Você, da limpeza, é a linha de frente da nossa qualidade. Avisou cedo, a gente resolve antes do próximo hóspede. Ele sonhou com essa viagem: vamos entregar boas lembranças." | 29 |
 | 02 | "Chegou depois do checkout? Se tiver algum problema, filme antes de tocar em qualquer coisa: lixo, louça, mancha no sofá, ventilador quebrado." | 22 |
 | 03 | "Depois, teste tudo. Luzes: uma lâmpada queimada. Controle: a TV não liga. Gaveta: faltam talheres." | 15 |
-| 04 | "Avise a equipe no WhatsApp e peça a reposição ao Kaique. Sofá e ventilador também." | 15 |
+| 04 | "Avise a equipe no WhatsApp e peça a reposição ao Kaique. O ventilador também." | 14 |
 | 05 | "O Kaique chega com a sacola de finalização. Troca a lâmpada, põe pilhas no controle e completa os talheres. Resolvido!" | 20 |
-| 06 | "No banheiro, sifão vazando e vaso entupido. Registre e chame o Gabriel, da manutenção." | 14 |
-| 07a, 07b | "O Gabriel aciona o encanador." (2,7 s só com a trilha, enquanto ele liga) "Você recebe o profissional e segue a limpeza enquanto ele resolve." O mesmo áudio do bloco 07, cortado na pausa. | 16 |
+| 06 | "No banheiro, sifão vazando e vaso entupido. Registre e chame o Gabriel, da manutenção. O sofá manchado também vai pra ele." | 21 |
+| 07a | "O Gabriel aciona o encanador e agenda a higienização do sofá." | 11 |
+| 07b | "Você recebe os profissionais e segue a limpeza enquanto eles resolvem: o encanador no banheiro, a higienização no sofá." (depois, 4,5 s só com a trilha: a mancha saindo e o sofá limpo) | 19 |
 | 09 | "Revise cômodo por cômodo. Tudo certo? Grave o vídeo de entrega." | 11 |
 | 10 | "E então eles chegam. Tudo limpo, tudo funcionando, tudo no lugar." | 11 |
 
@@ -184,6 +204,7 @@ mínimo do MAGI-2) e cortado na edição.
 | 17 | 0:44,4–0:46,5 | PM no banheiro, ela limpando a bancada; a câmera desce até o sifão. | Percebe a gota caindo e a poça. Abaixa para olhar. | — |
 | 18 | 0:46,5–0:47,8 | PM discreto do vaso, de lado. | Dá descarga, a água sobe e não desce. Ela recua um passo e balança a cabeça. | — |
 | 19 | 0:47,8–0:51,1 | PP do celular. | Fotografa e envia. | WhatsApp "Gabriel · Manutenção": duas fotos, "Sifão da pia vazando e vaso entupido" |
+| 05s (terceira versão) | 0:51,3–0:53,9 | O quadro da mancha do sofá (o mesmo do take 05c), aproximação lenta. | Sem ação: é a imagem do que a fala diz ("O sofá manchado também vai pra ele"). | WhatsApp "Gabriel · Manutenção": "1 foto", "Sofá manchado: precisa higienizar" |
 
 ### Cena 07 — Manutenção (0:51–0:57)
 
@@ -192,6 +213,13 @@ mínimo do MAGI-2) e cortado na edição.
 | 20 | 0:51,1–0:53,0 | PM do Gabriel na base de manutenção (bancada, quadro de ferramentas). | O celular vibra; ele arregala os olhos, ajeita os óculos e já está ligando, gesticulando. O momento de humor. | Balão "Chamando: encanador" |
 | 21 | 0:53,0–0:55,4 | Maquete, aproximação lenta. | Ao mesmo tempo: o encanador no banheiro, debaixo da pia; ela na sala, limpando. | — |
 | 22 | 0:55,4–0:57,2 | PM do banheiro. | O encanador aperta o sifão, dá descarga, a água desce; faz sinal de pronto. | Pontos de luz sobre o sifão e o vaso, som de confirmação |
+| 24 (terceira versão) | 1:04,3–1:07,9 | PM da sala, o sofá de frente; a higienizadora ajoelhada no tapete, a extratora ao lado. | Puxa o bocal transparente sobre a mancha; por onde passa, o tecido volta ao azul. | Rótulo "Higienização do sofá" |
+| 25 (terceira versão) | 1:07,9–1:10,8 | O mesmo enquadramento. | O sofá limpo; ela passa a mão no assento e faz sinal de pronto. **Por enquanto é o quadro parado, com aproximação lenta** (o pedido de vídeo ficou preso na fila). | Selo "Sofá higienizado", som de confirmação |
+
+Na terceira versão os tempos desta cena são outros (0:54–1:11): o take 20 fica de 0:53,9 a
+0:59,0, com os dois balões; o take 21 (maquete) de 0:59,0 a 1:01,9; o take 22 de 1:01,9 a
+1:04,3. O take 21 ainda é o antigo, só com o encanador e a faxineira: o quadro novo, com a
+higienizadora no sofá, está em `quadros/pendentes/take-21.webp`, à espera da fila do MAGI-2.
 
 ### Cena 08 — Virada (0:57–0:59), sem fala
 
@@ -234,6 +262,7 @@ mínimo do MAGI-2) e cortado na edição.
 | Kaique | Fechado: opção 3, sem boné. |
 | Gabriel | Fechado: 4A. |
 | Encanador | Feito. Terceirizado: uniforme próprio, sem marca nenhuma, caixa de ferramentas. |
+| Higienizadora | Feita em 2026-12-03 (`motion/equipe/higienizadora/`): macacão branco com detalhes azul-claros, luvas, extratora. Terceirizada, sem marca. Ser mulher e o uniforme são escolhas minhas. |
 | Quatro hóspedes | Feito: uma família (casal, filha adolescente e filho de uns 10 anos). Escolha minha, ainda não confirmada. |
 
 **Cenários**
@@ -433,6 +462,25 @@ cobrados (10, 19 e duas versões do 31), **US$ 1,60**; boca do take 16, cerca de
 ElevenLabs, 584 créditos (duas tomadas de cada bloco regravado; ficou a primeira); GPT Image,
 oito imagens.
 
+**Terceira versão (2026-12-03): a higienização do sofá.** O gestor: "o sofá manchado deve ser
+informado ao Gabriel, pois é ele quem agenda com a equipe de higienização, preciso de um
+personagem para higienizar o sofá, adicione o take da higiene do sofá mesmo que isso aumente o
+tempo de vídeo. Não se limite a 1:30 de vídeo, pode estender um pouco mais."
+
+| Pedido | Feito |
+|---|---|
+| O sofá é com o Gabriel | Bloco 04 regravado sem o sofá ("O ventilador também."). Bloco 06 com a frase nova: "O sofá manchado também vai pra ele.", sobre o quadro da mancha e a mensagem "Sofá manchado: precisa higienizar". Bloco 07a: "O Gabriel aciona o encanador e agenda a higienização do sofá.", com os balões "Chamando: encanador" e "Agendando: higienização do sofá". |
+| Um personagem para higienizar o sofá | A higienizadora (`motion/equipe/higienizadora/`). Sem logotipo. |
+| O take da higienização | Take 24: ela puxa o bocal da extratora sobre a mancha (MAGI-2, pela Higgsfield; entram os primeiros 2,9 s). Take 25: o sofá limpo, por enquanto em quadro parado. Bloco 07b: "Você recebe os profissionais e segue a limpeza enquanto eles resolvem: o encanador no banheiro, a higienização no sofá." |
+| Pode passar de 1min30 | O vídeo ficou com 91,5 s. A trilha (80 s) foi estendida por script, repetindo quatro compassos (`audio/estende-trilha.py`), sem gerar outra música. |
+
+A fila do MAGI-2 na Atlas travou de novo: quatro pedidos (24, 24 de novo, 25 e o 21 com a
+higienizadora na maquete) ficaram mais de meia hora em "processing", sem cobrança. O 24 saiu
+pela Higgsfield (12,5 créditos; sobraram 3,29, menos que um take). Tentei gerar o 25 em outro
+modelo da Atlas e a trava de permissões do ambiente recusou, por ser um modelo que você não
+escolheu; ficou o quadro parado. Custo da rodada: ElevenLabs, 1.110 créditos (quatro blocos,
+duas tomadas cada); GPT Image, quatro imagens; Higgsfield, 12,5 créditos.
+
 **Decisões**
 
 | # | Decisão | Situação |
@@ -441,7 +489,7 @@ oito imagens.
 | 2 | Narração | Fechado: voz clonada, com sotaque carioca. O gestor ouviu e confirmou o sotaque em 2026-12-03. |
 | 3 | Formato | Fechado em 2026-12-03: vertical, de celular em pé. |
 | 4 | `.blend` da maquete | Não existe; o apartamento foi montado a partir da planta do `apto2`. |
-| 5 | Sofá manchado e ventilador quebrado no "depois" | **Aberto.** No quadro limpo a mancha sumiu e o ventilador está de pé. Preciso do procedimento real (quem limpa o sofá, quem troca o ventilador), para o vídeo não ensinar errado. |
+| 5 | Sofá manchado e ventilador quebrado no "depois" | **Sofá: fechado em 2026-12-03** (vai para o Gabriel, que agenda a equipe de higienização). **Ventilador: aberto.** A fala manda avisar o Kaique ("O ventilador também.") e no quadro limpo ele aparece de pé; o gestor não disse quem resolve. |
 | 6 | Padrão de cama | Saiu do vídeo em 2026-12-03. |
 | 7 | Hóspedes | **Aberto.** Usei uma família de quatro (casal, filha adolescente, filho de uns 10 anos). |
 | 8 | Logo | Paulo, Kaique e Gabriel com o logo da RIOS; a faxineira e o encanador sem. |
@@ -449,7 +497,9 @@ oito imagens.
 | 10 | Modelo de sincronização labial | Fechado em 2026-12-03: A (OmniHuman 2.0). |
 | 11 | Celular nos takes 06 e 27 | Fechado em 2026-12-03: em pé (os dois quadros foram refeitos). |
 | 12 | Telas de celular | Takes 10, 19 e 31 com tela de verdade. **Aberto:** gerar os takes 06, 27 e 11 com os quadros de `quadros/pendentes/` quando a fila do MAGI-2 voltar (US$ 0,40 cada). |
+| 13 | Higienizadora | **Aberto.** Mulher, macacão branco com azul-claro, sem logotipo: escolhas minhas. |
+| 14 | Takes 25 e 21 | **Aberto.** O 25 em vídeo e o 21 com a higienizadora na maquete dependem da fila do MAGI-2 (US$ 0,40 cada), ou de você autorizar outro modelo para esses dois. |
 
-**Próximo passo:** você assiste a `video-limpeza.mp4` e diz o que mudar. Trocar um take custa
+**Próximo passo:** você assiste à terceira versão de `video-limpeza.mp4` e diz o que mudar. Trocar um take custa
 US$ 0,40; mexer em legenda, interface, corte, trilha ou efeito não custa nada (é só rodar a
 montagem de novo).
