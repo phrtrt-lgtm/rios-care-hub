@@ -19,11 +19,15 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { aplicarSaldoCredor, buscarSaldoCredor } from "@/lib/saldoCredor";
+import { planoDeColeta, quandoChega, useProximasReservasPorProprietario, type ReservaPrevista } from "@/lib/previsaoDebito";
+import { formatarBRL, formatarData } from "@/lib/cobrancaMeta";
+import { infoCanal } from "@/lib/resultadosImovel";
+import { SeloCobertura } from "@/components/cobrancas/PrevisaoReserva";
 
 interface DebitoReservaCalculatorProps {
   open: boolean;
@@ -86,17 +90,42 @@ export const DebitoReservaCalculator = ({
   const idsToProcess = chargeIds || (chargeId ? [chargeId] : []);
   const hasCharges = idsToProcess.length > 0;
 
-  // Saldo credor do proprietário: entra na conta antes do débito, não acumula.
-  const { data: saldoCredorCents = 0 } = useQuery({
-    queryKey: ["saldo-credor-calculadora", idsToProcess[0]],
+  const { data: ownerId = null, isLoading: carregandoDono } = useQuery({
+    queryKey: ["dono-da-cobranca", idsToProcess[0]],
     enabled: open && hasCharges,
+    staleTime: 10 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("charges").select("owner_id").eq("id", idsToProcess[0]).maybeSingle();
       if (error) throw error;
-      return data?.owner_id ? buscarSaldoCredor(data.owner_id) : 0;
+      return data?.owner_id ?? null;
     },
   });
+
+  // Saldo credor do proprietário: entra na conta antes do débito, não acumula.
+  const { data: saldoCredorCents = 0 } = useQuery({
+    queryKey: ["saldo-credor-calculadora", ownerId],
+    enabled: open && !!ownerId,
+    queryFn: () => buscarSaldoCredor(ownerId!),
+  });
   const abatimentoCents = Math.min(saldoCredorCents, totalDebtCents);
+
+  // Próximas estadias do proprietário (cache da Hostex), com a parte dele estimada como nos resultados.
+  const { data: reservasPorDono, isLoading: carregandoLista } = useProximasReservasPorProprietario(open && !!ownerId);
+  const carregandoReservas = carregandoDono || carregandoLista;
+  const planoReservas = planoDeColeta(totalDebtCents - abatimentoCents, ownerId ? reservasPorDono?.get(ownerId) : undefined);
+
+  const usarReservas = (lista: ReservaPrevista[]) => {
+    const comValor = lista.filter((r) => (r.parteProprietarioCents ?? 0) > 0);
+    if (comValor.length === 0) return;
+    setReservations(comValor.map((r) => ({
+      id: crypto.randomUUID(),
+      ownerValue: ((r.parteProprietarioCents ?? 0) / 100).toFixed(2).replace(".", ","),
+      date: parseISO(r.checkIn),
+    })));
+    const pct = comValor[0].comissaoPct;
+    if (pct != null) setBaseCommission(String(pct).replace(".", ","));
+  };
+  const comissoesDiferentes = new Set(planoReservas.usadas.map((r) => r.comissaoPct)).size > 1;
 
   /**
    * Abate o saldo credor nas cobranças antes de qualquer débito. Devolve as
@@ -377,6 +406,63 @@ export const DebitoReservaCalculator = ({
             </Button>
           )}
 
+
+          {hasCharges && !saldoQuitaTudo && (
+            <Card className="border-border/70">
+              <CardContent className="space-y-2 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 text-sm font-medium">
+                    <CalendarIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    Próximas reservas do proprietário
+                  </p>
+                  {!carregandoReservas && <SeloCobertura plano={planoReservas} />}
+                </div>
+                {carregandoReservas ? (
+                  <p className="text-xs text-muted-foreground">Buscando as reservas…</p>
+                ) : planoReservas.reservas.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">Nenhuma reserva aceita à frente nos imóveis do proprietário. Preencha à mão quando houver.</p>
+                ) : (
+                  <>
+                    <ul className="max-h-48 space-y-1 overflow-y-auto">
+                      {planoReservas.reservas.slice(0, 12).map((r) => {
+                        const usada = planoReservas.usadas.includes(r);
+                        return (
+                          <li key={r.codigo}>
+                            <button
+                              type="button"
+                              onClick={() => usarReservas([r])}
+                              className={cn(
+                                "flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                usada && "bg-primary/5",
+                              )}
+                              title="Usar só esta reserva no cálculo"
+                            >
+                              <span className="min-w-0">
+                                <span className="font-medium tabular-nums">{formatarData(r.checkIn, "dd/MM")} a {formatarData(r.checkOut, "dd/MM")}</span>
+                                <span className="text-muted-foreground"> · {quandoChega(r.checkIn)} · {r.imovel} · {infoCanal(r.canal).rotulo}</span>
+                              </span>
+                              <span className="shrink-0 font-semibold tabular-nums">
+                                {r.parteProprietarioCents != null ? formatarBRL(r.parteProprietarioCents) : "—"}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {planoReservas.usadas.length > 0 && (
+                      <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => usarReservas(planoReservas.usadas)}>
+                        Usar {planoReservas.usadas.length === 1 ? "a próxima reserva" : `as ${planoReservas.usadas.length} reservas que cobrem a dívida`}
+                      </Button>
+                    )}
+                    <p className="text-[11px] text-muted-foreground">
+                      Valor = parte do proprietário estimada como nos resultados: diárias − taxa do canal − comissão RIOS do imóvel. Confira no relatório antes de confirmar.
+                      {comissoesDiferentes && " Os imóveis têm comissões diferentes: a comissão base abaixo fica a da primeira reserva."}
+                    </p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="base-commission">Comissão Base (%)</Label>

@@ -25,6 +25,8 @@ import { CaixaOperacao, MiniaturaImovel, SeloContagem } from "@/components/paine
 import { formatarBRL, valorDevido } from "@/lib/cobrancaMeta";
 import { agruparCobrancasProprietario } from "@/lib/agruparCobrancasProprietario";
 import { aplicarSaldoCredor } from "@/lib/saldoCredor";
+import { coletaAte, planoDeColeta, useProximasReservasPorProprietario } from "@/lib/previsaoDebito";
+import { PrevisaoReserva } from "@/components/cobrancas/PrevisaoReserva";
 
 interface Charge {
   id: string;
@@ -338,6 +340,31 @@ const GerenciarCobrancas = () => {
   const totalAReceber = useMemo(() => cobrancasEmAberto.reduce((s, c) => s + valorDevido(c), 0), [cobrancasEmAberto]);
   const totalADebitar = debitoPropertyGroups.reduce((acc, g) => acc + g.totalDueCents, 0);
 
+  // Próximas estadias de cada proprietário (cache da Hostex) e quanto delas cobre a dívida.
+  const { data: reservasPorDono, isLoading: carregandoReservas } = useProximasReservasPorProprietario(!loading);
+  const montarPlanos = (grupos: PropertyGroup[]) => {
+    const m = new Map<string, ReturnType<typeof planoDeColeta>>();
+    if (reservasPorDono) for (const g of grupos) m.set(g.id, planoDeColeta(g.totalDueCents, reservasPorDono.get(g.id)));
+    return m;
+  };
+  // Cada aba tem o seu total por proprietário, então cada uma tem o seu plano.
+  const planos = useMemo(() => montarPlanos(debitoPropertyGroups), [reservasPorDono, debitoPropertyGroups]); // eslint-disable-line react-hooks/exhaustive-deps
+  const planosEmAberto = useMemo(() => montarPlanos(propertyGroups), [reservasPorDono, propertyGroups]); // eslint-disable-line react-hooks/exhaustive-deps
+  const previsaoColeta = useMemo(() => {
+    if (!reservasPorDono) return null;
+    let em30 = 0, em90 = 0, total = 0, semReserva = 0, descoberto = 0;
+    for (const g of debitoPropertyGroups) {
+      const plano = planos.get(g.id);
+      if (!plano) continue;
+      em30 += coletaAte(plano, g.totalDueCents, 30);
+      em90 += coletaAte(plano, g.totalDueCents, 90);
+      total += plano.cobertoCents;
+      descoberto += plano.descobertoCents;
+      if (!plano.proxima) semReserva++;
+    }
+    return { em30, em90, total, semReserva, descoberto };
+  }, [reservasPorDono, debitoPropertyGroups, planos]);
+
   const subtitulo = loading
     ? undefined
     : `${cobrancasEmAberto.length} em aberto · ${formatarBRL(totalAReceber)} a receber`;
@@ -504,6 +531,8 @@ const GerenciarCobrancas = () => {
               selectedCharges={selectedCharges}
               onToggleChargeSelection={toggleChargeSelection}
               onEditCharge={handleEdit}
+              planos={planosEmAberto}
+              carregandoReservas={carregandoReservas}
             />
           )}
         </div>
@@ -524,6 +553,35 @@ const GerenciarCobrancas = () => {
                     <p>{debitoCharges.length} {debitoCharges.length === 1 ? "cobrança" : "cobranças"}</p>
                     <p>{debitoPropertyGroups.length} {debitoPropertyGroups.length === 1 ? "proprietário" : "proprietários"}</p>
                   </div>
+                </div>
+                <div className="mt-4 border-t border-destructive/30 pt-3">
+                  <p className="text-xs font-medium text-muted-foreground">Coleta prevista nas próximas reservas</p>
+                  {previsaoColeta ? (
+                    <>
+                      <div className="mt-2 grid grid-cols-3 gap-2">
+                        <div>
+                          <p className="text-lg font-bold tabular-nums text-foreground">{formatarBRL(previsaoColeta.em30)}</p>
+                          <p className="text-[11px] text-muted-foreground">check-in em até 30 dias</p>
+                        </div>
+                        <div>
+                          <p className="text-lg font-bold tabular-nums text-foreground">{formatarBRL(previsaoColeta.em90)}</p>
+                          <p className="text-[11px] text-muted-foreground">em até 90 dias</p>
+                        </div>
+                        <div>
+                          <p className="text-lg font-bold tabular-nums text-foreground">{formatarBRL(previsaoColeta.total)}</p>
+                          <p className="text-[11px] text-muted-foreground">com todas as reservas à frente</p>
+                        </div>
+                      </div>
+                      <p className="mt-2 text-[11px] text-muted-foreground">
+                        {previsaoColeta.descoberto > 0
+                          ? `${formatarBRL(previsaoColeta.descoberto)} não têm reserva que cubra${previsaoColeta.semReserva > 0 ? ` (${previsaoColeta.semReserva} ${previsaoColeta.semReserva === 1 ? "proprietário sem reserva" : "proprietários sem reserva"} à frente)` : ""}. `
+                          : "As reservas à frente cobrem toda a dívida. "}
+                        Teto de cada reserva: a parte do proprietário nela, estimada como nos resultados (diárias − taxa do canal − comissão RIOS).
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-2 text-xs text-muted-foreground">{carregandoReservas ? "Buscando as reservas…" : "—"}</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -586,6 +644,8 @@ const GerenciarCobrancas = () => {
                         </Button>
                       </div>
                     </div>
+
+                    <PrevisaoReserva className="mt-3" plano={planos.get(group.id)} carregando={carregandoReservas} />
 
                     <div className="mt-3 space-y-1 border-t border-destructive/30 pt-3">
                       {group.charges.slice(0, 3).map((charge) => (

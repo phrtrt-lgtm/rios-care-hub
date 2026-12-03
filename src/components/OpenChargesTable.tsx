@@ -15,6 +15,8 @@ import { EtiquetaStatusCobranca } from "@/components/cobrancas/EtiquetaStatusCob
 import { Etiqueta } from "@/components/painel/Etiqueta";
 import { BotaoLinha, GrupoCaixa, LinhaCaixa, MiniaturaImovel, SeloContagem } from "@/components/painel/CaixaOperacao";
 import { cobrancaVencida } from "@/lib/vencimento";
+import type { PlanoColeta } from "@/lib/previsaoDebito";
+import { PrevisaoReserva, SeloCobertura } from "@/components/cobrancas/PrevisaoReserva";
 
 interface Charge {
   id: string;
@@ -58,6 +60,9 @@ interface OpenChargesTableProps {
   selectedCharges: Set<string>;
   onToggleChargeSelection: (chargeId: string) => void;
   onEditCharge: (charge: Charge) => void;
+  /** Próxima estadia e cobertura da dívida por proprietário (`planoDeColeta`). */
+  planos?: Map<string, PlanoColeta>;
+  carregandoReservas?: boolean;
 }
 
 type SortField = "property" | "owner" | "due_date" | "amount" | "status";
@@ -85,7 +90,9 @@ export function OpenChargesTable({
   propertyGroups,
   selectedCharges,
   onToggleChargeSelection,
-  onEditCharge
+  onEditCharge,
+  planos,
+  carregandoReservas,
 }: OpenChargesTableProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -289,6 +296,7 @@ export function OpenChargesTable({
                 <th scope="col" className="text-right px-2 py-2 font-medium w-[100px]">Crédito</th>
                 {renderSortableHeader("A pagar", "amount", "text-right w-[120px]")}
                 {renderSortableHeader("Status", "status", "text-center w-[150px]")}
+                <th scope="col" className="text-left px-2 py-2 font-medium w-[150px]" title="Próxima estadia nos imóveis do proprietário e a parte dele nela (estimada como nos resultados)">Próx. reserva</th>
                 <th scope="col" className="text-center px-2 py-2 font-medium w-[80px]">Ações</th>
               </tr>
             </thead>
@@ -317,6 +325,11 @@ export function OpenChargesTable({
                       <SeloContagem tom="info" title="Cobranças no prazo">{totalOpen} no prazo</SeloContagem>
                     )}
                   </div>
+                </td>
+                <td className="px-2 py-3 text-xs text-muted-foreground" title="Quanto da dívida as reservas à frente cobrem, somando todos os proprietários">
+                  {planos && planos.size > 0
+                    ? <>cobrem <span className="tabular-nums text-foreground">{formatarBRL([...planos.values()].reduce((s, p) => s + p.cobertoCents, 0))}</span></>
+                    : carregandoReservas ? "…" : "—"}
                 </td>
                 <td className="px-2 py-3"></td>
               </tr>
@@ -390,6 +403,12 @@ export function OpenChargesTable({
                           )}
                         </div>
                       </td>
+                      <td className="px-2 py-2">
+                        <PrevisaoReserva variante="celula" plano={planos?.get(group.id)} carregando={carregandoReservas} />
+                        {planos?.get(group.id)?.proxima && (
+                          <div className="mt-1"><SeloCobertura plano={planos.get(group.id)!} /></div>
+                        )}
+                      </td>
                       <td className="px-2 py-2"></td>
                     </tr>
 
@@ -419,6 +438,7 @@ export function OpenChargesTable({
                           <td className="px-2 py-2 text-center">
                             <Etiqueta tom="success">{comSaldo ? "Saldo credor" : "Abatido"}</Etiqueta>
                           </td>
+                          <td className="px-2 py-2"></td>
                           <td className="px-2 py-2"></td>
                         </tr>
                       );
@@ -487,6 +507,7 @@ export function OpenChargesTable({
                               <EtiquetaStatusCobranca status={charge.status} />
                             </div>
                           </td>
+                          <td className="px-2 py-2"></td>
                           <td className="px-2 py-2 text-center" onClick={(e) => e.stopPropagation()}>
                             <div className="flex items-center justify-center gap-0.5">
                               {(
@@ -528,6 +549,7 @@ export function OpenChargesTable({
               quantidade={group.charges.length}
               tom={group.overdueCount > 0 ? "destructive" : "neutral"}
             >
+              <PrevisaoReserva variante="linha" className="px-1 pb-1" plano={planos?.get(group.id)} carregando={carregandoReservas} />
               {group.charges.map((charge) => {
                 const vencida = cobrancaVencida(charge);
                 const selecionada = selectedCharges.has(charge.id);
