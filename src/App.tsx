@@ -95,6 +95,7 @@ const BemVindo = lazyPage(() => import("./pages/BemVindo"));
 const AdminCuradoriaNova = lazyPage(() => import("./pages/AdminCuradoriaNova"));
 const AdminCuradoriasLista = lazyPage(() => import("./pages/AdminCuradoriasLista"));
 const DefinirSenha = lazyPage(() => import("./pages/DefinirSenha"));
+const PrimeiroAcesso = lazyPage(() => import("./pages/PrimeiroAcesso"));
 const MinhaCuradoria = lazyPage(() => import("./pages/MinhaCuradoria"));
 const CuradoriaPublica = lazyPage(() => import("./pages/CuradoriaPublica"));
 const CuradoriaLink = lazyPage(() => import("./pages/CuradoriaLink"));
@@ -133,6 +134,7 @@ const App = () => (
             <Route path="/curadoria/p/:id" element={<CuradoriaPublica />} />
             <Route path="/curadoria/:token" element={<CuradoriaLink />} />
             <Route path="/definir-senha" element={<DefinirSenha />} />
+            <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
             <Route
               path="/minha-caixa"
               element={

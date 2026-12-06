@@ -16,6 +16,9 @@ export default function DefinirSenha() {
   const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  // Conta só de curadoria vê a página da curadoria; proprietário convidado ou
+  // quem veio de "Esqueci minha senha" vê a do portal.
+  const [curadoria, setCuradoria] = useState(false);
 
   useEffect(() => {
     // Magic link costuma chegar como hash (#access_token=...) — supabase-js detecta sozinho.
@@ -28,6 +31,12 @@ export default function DefinirSenha() {
         return;
       }
       setEmail(data.session.user.email || "");
+      const { data: perfil } = await supabase
+        .from("profiles")
+        .select("curation_only")
+        .eq("id", data.session.user.id)
+        .maybeSingle();
+      setCuradoria(Boolean(perfil?.curation_only));
       setChecking(false);
     }, 600);
     return () => clearTimeout(t);
@@ -51,7 +60,7 @@ export default function DefinirSenha() {
       return;
     }
     setDone(true);
-    setTimeout(() => navigate("/bem-vindo", { replace: true }), 1400);
+    setTimeout(() => navigate(curadoria ? "/bem-vindo" : "/", { replace: true }), 1400);
   }
 
   return (
@@ -69,6 +78,8 @@ export default function DefinirSenha() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
+          {curadoria ? (
+            <>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
             <Sparkles className="h-3 w-3" />
             Curadoria gratuita liberada
@@ -103,6 +114,36 @@ export default function DefinirSenha() {
             verá sua curadoria, suas cobranças, manutenções e tudo do seu imóvel
             num só lugar.
           </p>
+            </>
+          ) : (
+            <>
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+                <Sparkles className="h-3 w-3" />
+                Portal do proprietário
+              </div>
+              <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-6xl">
+                Seu imóvel, <span className="text-primary">num só lugar</span>.
+              </h1>
+              <p className="mt-5 max-w-xl text-base text-white/70 md:text-lg">
+                Crie sua senha para acompanhar o seu imóvel no portal RIOS sempre que quiser.
+              </p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                {[
+                  { t: "Resultados", d: "Ocupação, diárias e reservas do seu imóvel" },
+                  { t: "Cobranças", d: "Cada lançamento, com pagamento por PIX" },
+                  { t: "Manutenções", d: "O que está sendo feito, com fotos" },
+                ].map((b) => (
+                  <div key={b.t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                    <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
+                      <Check className="h-3 w-3" />
+                      {b.t}
+                    </div>
+                    <p className="text-xs leading-relaxed text-white/60">{b.d}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </motion.div>
 
         {/* Lado direito — formulário */}
@@ -134,7 +175,9 @@ export default function DefinirSenha() {
                   <Check className="h-6 w-6" />
                 </div>
                 <p className="text-sm font-semibold text-white">Tudo certo!</p>
-                <p className="text-xs text-white/60">Levando você para sua curadoria…</p>
+                <p className="text-xs text-white/60">
+                  {curadoria ? "Levando você para sua curadoria…" : "Entrando no portal…"}
+                </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -194,7 +237,7 @@ export default function DefinirSenha() {
                   ) : (
                     <ArrowRight className="mr-2 h-4 w-4" />
                   )}
-                  Salvar senha e ver minha curadoria
+                  {curadoria ? "Salvar senha e ver minha curadoria" : "Salvar senha e entrar"}
                 </Button>
 
                 <p className="text-center text-[11px] text-white/40">

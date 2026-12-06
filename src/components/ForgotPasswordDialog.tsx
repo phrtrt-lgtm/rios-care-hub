@@ -24,7 +24,8 @@ export function ForgotPasswordDialog() {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/login`,
+        // /definir-senha pede a senha nova; em /login a pessoa entrava sem criar nenhuma.
+        redirectTo: `${window.location.origin}/definir-senha`,
       });
 
       if (error) {
