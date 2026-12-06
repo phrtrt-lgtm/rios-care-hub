@@ -55,9 +55,15 @@ Além do papel, existe a flag booleana **`profiles.curation_only`**: usuário qu
 Redirecionamento de entrada: `src/pages/Index.tsx`.
 `owner` → `/minha-caixa` · `cleaner` → `/faxineira` · `agent`/`admin`/`maintenance` → `/painel` · `pending_owner` → `/aguardando-aprovacao`.
 
+### Convite ao proprietário (desde 2026-12-06)
+Pedido do gestor: pôr no portal os proprietários da Hostex que não tinham conta. A equipe **nunca define nem manda senha**: a function `convidar-proprietario` cria a conta com senha aleatória que ninguém recebe (ou aprova um `pending_owner`; outro papel é recusado), perfil `owner` aprovado, e manda pelo Resend o e-mail "Seu acesso ao portal RIOS" com o link `/primeiro-acesso?c=<usuario>.<codigo>`. O código vale 14 dias, é de uso único e fica só como hash em `auth.users.app_metadata.convite`; a página só o gasta no clique do botão (leitor de e-mail que abre link sozinho não o consome) e recebe um link de recuperação que leva a `/definir-senha`.
+- Chamada: `{acao:"convidar", email, nome, telefone?, enviar_email?}` só admin (JWT) ou servidor (`x-internal-token`, pela sonda `pg_net` com o token do Vault); `enviar_email:false` cria a conta sem e-mail (para criar o imóvel antes). `{acao:"abrir", c}` é público. Publicada em 2026-12-06 (agente do Lovable, 0,8 crédito); o gateway não exige JWT nela, a checagem é no código.
+- `/definir-senha` mostra o texto do portal e entra em `/`; só conta `curation_only` vê o da curadoria. **"Esqueci minha senha" passou a levar a `/definir-senha`**: antes levava a `/login`, que entrava sem pedir senha nova.
+- Ainda não há botão na tela: convite novo é pela sonda. `property-access-invite` (membro de imóvel) continua criando conta com a senha fixa `rios123` e devolvendo-a.
+
 ### Rotas públicas (sem `ProtectedRoute`)
 
-`/login` · `/cadastro` · `/cadastro-imovel` + `/cadastro-imovel/obrigado` (ficha pública de captação) · `/aguardando-aprovacao` · `/definir-senha` · `/curadoria/p/:id` · `/curadoria/:token` (§3.22) · `/debug-app`
+`/login` · `/primeiro-acesso` · `/cadastro` · `/cadastro-imovel` + `/cadastro-imovel/obrigado` (ficha pública de captação) · `/aguardando-aprovacao` · `/definir-senha` · `/curadoria/p/:id` · `/curadoria/:token` (§3.22) · `/debug-app`
 
 > `/debug-app` (`src/pages/DebugApp.tsx`) é público mas **não expõe nada sensível** — só build, host, user-agent e flags de PWA/Capacitor. Não é falha.
 >
