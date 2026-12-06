@@ -44,7 +44,7 @@ def duracao(arq):
 
 
 # ---------------------------------------------------------------- narração e linha do tempo
-ORDEM = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
+ORDEM = ["01", "01b", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
 PAL = json.load(open(os.path.join(AQUI, "audio", "palavras.json"), encoding="utf-8"))
 AUDIO = {n: os.path.join(AQUI, "audio", f"narracao-{n}.mp3") for n in ORDEM}
 DUR = {n: duracao(AUDIO[n]) for n in ORDEM}
@@ -75,12 +75,17 @@ TITULO = {"02": ("PASSO 1 DE 6", "Abra o e-mail da Hostex", 1),
           "08": ("PASSO 5 DE 6", "Feche a tela de conexão", 5),
           "09": ("PASSO 6 DE 6", "Aceite o convite da RIOS", 6),
           "11": ("DICA", "Aplicativo em português", 0)}
-PAULO = ("01", "10", "12")                    # blocos com o Paulo na câmera (boca sincronizada em takes/take-NN.mp4)
-CENAS = [(0.0, INI["02"], "paulo", "01"), (INI["02"], INI["10"], "fone", None), (INI["10"], INI["11"], "paulo", "10"),
-         (INI["11"], INI["12"], "fone", None), (INI["12"], TOTAL, "paulo", "12")]
+PAULO = ("01", "01b", "10", "12")             # blocos com o Paulo na câmera (boca sincronizada em takes/take-NN.mp4)
+CORTE = INI["01b"] - 0.15                     # da abertura para "o que a Hostex faz": corte seco, com o Paulo mais perto
+CENAS = [(0.0, CORTE, "paulo", "01"), (CORTE, INI["02"], "paulo", "01b"), (INI["02"], INI["10"], "fone", None),
+         (INI["10"], INI["11"], "paulo", "10"), (INI["11"], INI["12"], "fone", None), (INI["12"], TOTAL, "paulo", "12")]
+GANHO_DB = {"01b": -1.4}                      # a fala nova saiu um pouco mais alta que as vizinhas
 
 
 # ---------------------------------------------------------------- legendas
+LEG_MANUAL = {"01b": (4, 6, 7, 3, 5, 3, 4, 6)}     # palavras por legenda, onde o corte automático deixava "os outros." sozinho
+
+
 def legendas():
     saida = []
     for n in ORDEM:
@@ -100,6 +105,10 @@ def legendas():
                 juntos[-1] = juntos[-1] + g
             else:
                 juntos.append(g)
+        if n in LEG_MANUAL:
+            resto = iter(PAL[n]["palavras"])
+            juntos = [[next(resto) for _ in range(k)] for k in LEG_MANUAL[n]]
+            assert next(resto, None) is None, f"LEG_MANUAL[{n}] não cobre a fala inteira"
         for i, g in enumerate(juntos):
             a = INI[n] + g[0][1] - 0.06
             b = INI[n] + (juntos[i + 1][0][1] - 0.06 if i + 1 < len(juntos) else g[-1][2] + 0.3)
@@ -526,25 +535,45 @@ SOMBRA_TOPO = Image.fromarray(np.dstack([np.zeros((560, L, 3), np.uint8) + np.ar
 LOGO = Image.open(os.path.join(RAIZ, "public", "logo.png")).convert("RGBA")
 LOGO = Image.merge("RGBA", (*Image.new("RGB", LOGO.size, BRANCO).split(), LOGO.split()[3]))
 LOGO = LOGO.resize((520, round(520 * LOGO.height / LOGO.width)), Image.LANCZOS)
-LOGO_P = LOGO.resize((250, round(250 * LOGO.height / LOGO.width)), Image.LANCZOS)
+
+
+FAIXA_Y = 66                                    # a faixa terracota fica acima do cabelo do Paulo
+FAIXAS = [(0.5, "TUTORIAL PARA O PROPRIETÁRIO"),
+          (p("01b", "todos") - 0.1, "TODOS OS CANAIS"),
+          (p("01b", "em") - 0.05, "TODOS OS CANAIS · EM TEMPO REAL"),
+          (p("01b", "notificações") - 0.1, "NOTIFICAÇÕES"),
+          (p("01b", "valores") - 0.05, "NOTIFICAÇÕES · VALORES"),
+          (p("01b", "mensagens") - 0.05, "NOTIFICAÇÕES · VALORES · MENSAGENS"),
+          (p("01b", "um") - 0.1, "TUDO EM UM APLICATIVO SÓ")]
+PILULAS = {txt: pilula(txt, F["capa1"], TERRA, pad=(28, 13)) for _, txt in FAIXAS}
+
+
+def faixa(fr, tt):
+    """A faixa terracota no alto, um texto de cada vez: o novo entra em fusão curta sobre o anterior."""
+    i = max((j for j, e in enumerate(FAIXAS) if e[0] <= tt), default=None)
+    if i is None:
+        return
+    k = suave((tt - FAIXAS[i][0]) / (0.5 if i == 0 else 0.22))
+    pl = PILULAS[FAIXAS[i][1]]
+    if i > 0 and k < 1:
+        ant = PILULAS[FAIXAS[i - 1][1]]             # a anterior só some antes se for mais larga que a nova
+        cola(fr, com_alfa(ant, 1.0 if pl.width >= ant.width else 1 - k), (L - ant.width) // 2, FAIXA_Y)
+    cola(fr, com_alfa(pl, k), (L - pl.width) // 2, FAIXA_Y + 10 * (1 - k))
+
+
+def aproxima(im, z, ax, ay):
+    """Aproxima a imagem z vezes, com o ponto (ax, ay) parado no lugar."""
+    x0, y0 = ax - ax / z, ay - ay / z
+    return im.resize((L, A), Image.LANCZOS, box=(x0, y0, x0 + L / z, y0 + A / z))
 
 
 def quadro_paulo(n, tt):
     fr = CLIPES[n].em(tt - INI[n]).convert("RGBA")
-    if n == "01":                                   # capa: marca e título do vídeo
-        k = suave((tt - 0.5) / 0.5)
-        cam = Image.new("RGBA", (L, 560), (0, 0, 0, 0))
-        cam.alpha_composite(SOMBRA_TOPO)
-        cam.alpha_composite(LOGO_P, ((L - LOGO_P.width) // 2, 44))
-        k2 = suave((tt - (p("01", "vou") - 0.2)) / 0.45)
-        tit = Image.new("RGBA", (L, 560), (0, 0, 0, 0))
-        d = ImageDraw.Draw(tit)
-        pl = pilula("TUTORIAL PARA O PROPRIETÁRIO", F["rot"], TERRA, pad=(24, 11))
-        tit.alpha_composite(pl, ((L - pl.width) // 2, 132))
-        d.text((L // 2, 238), "Suas reservas", font=F["capa2"], fill=BRANCO, anchor="mm")
-        d.text((L // 2, 322), "no app da Hostex", font=F["capa2"], fill=BRANCO, anchor="mm")
-        cola(cam, com_alfa(tit, k2), 0, 14 * (1 - k2))
-        cola(fr, com_alfa(cam, k), 0, 0)
+    if n == "01":                                   # abertura: só a faixa (a logo e o título grande saíram, a pedido do gestor)
+        faixa(fr, tt)
+    elif n == "01b":                                # o que a Hostex faz: Paulo mais perto, a faixa acompanha a fala
+        fr = aproxima(fr, 1.1, L / 2, 110)
+        faixa(fr, tt)
     elif n == "10":                                 # "Acesso liberado"
         a = p("10", "acesso") - 0.15
         if tt >= a:
@@ -647,7 +676,7 @@ for q in range(N):
         congelado, cena_ant = anterior, ci
     fr = quadro_base(tt)
     anterior = fr
-    if congelado is not None and tt - CENAS[ci][0] < 0.36:
+    if congelado is not None and tt - CENAS[ci][0] < 0.36 and "fone" in (CENAS[ci][2], CENAS[ci - 1][2]):   # entre dois takes do Paulo, corte seco
         fr = Image.blend(congelado, fr, suave((tt - CENAS[ci][0]) / 0.36))
     ff.stdin.write(acabamento(fr, tt).tobytes())
 ff.stdin.close()
@@ -675,7 +704,7 @@ def poe(x, ini, ganho=1.0):
 
 voz = np.zeros_like(mix)
 for n in ORDEM:
-    x = le(AUDIO[n])
+    x = le(AUDIO[n]) * 10 ** (GANHO_DB.get(n, 0) / 20)
     i = round(INI[n] * SR)
     voz[i:i + len(x)] += x[: len(voz) - i]
 nivel_voz = rms_db(voz)
