@@ -4982,6 +4982,101 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_videos: {
+        Row: {
+          concluido_em: string | null
+          created_at: string
+          criado_por: string | null
+          criado_por_nome: string | null
+          id: string
+          teste: boolean
+          texto: string
+          titulo: string
+          total: number
+          video_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          concluido_em?: string | null
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string | null
+          id?: string
+          teste?: boolean
+          texto: string
+          titulo: string
+          total?: number
+          video_path: string
+        }
+        Update: {
+          concluido_em?: string | null
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string | null
+          id?: string
+          teste?: boolean
+          texto?: string
+          titulo?: string
+          total?: number
+          video_path?: string
+        }
+        Relationships: []
+      }
+      whatsapp_videos_envios: {
+        Row: {
+          created_at: string
+          enviado_em: string | null
+          erro: string | null
+          id: string
+          message_id: string | null
+          nome: string | null
+          owner_id: string | null
+          status: string
+          telefone: string | null
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enviado_em?: string | null
+          erro?: string | null
+          id?: string
+          message_id?: string | null
+          nome?: string | null
+          owner_id?: string | null
+          status?: string
+          telefone?: string | null
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          enviado_em?: string | null
+          erro?: string | null
+          id?: string
+          message_id?: string | null
+          nome?: string | null
+          owner_id?: string | null
+          status?: string
+          telefone?: string | null
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_videos_envios_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_videos_envios_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       cleaning_block_alertas: {
