@@ -76,6 +76,7 @@ const AdminRelatorioCobrancas = lazyPage(() => import("./pages/AdminRelatorioCob
 const RotinaProfissional = lazyPage(() => import("./pages/RotinaProfissional"));
 const AdminManutencoesArquivo = lazyPage(() => import("./pages/AdminManutencoesArquivo"));
 const AdminBloqueiosDatas = lazyPage(() => import("./pages/AdminBloqueiosDatas"));
+const AdminVideosWhatsapp = lazyPage(() => import("./pages/AdminVideosWhatsapp"));
 const RelatorioFinanceiro = lazyPage(() => import("./pages/RelatorioFinanceiro"));
 const OwnerRelatorioFinanceiro = lazyPage(() => import("./pages/OwnerRelatorioFinanceiro"));
 const RelatoriosPropriedade = lazyPage(() => import("./pages/RelatoriosPropriedade"));
@@ -608,6 +609,14 @@ const App = () => (
             <Route path="/minhas-comissoes-booking" element={<Navigate to="/minha-caixa" replace />} />
             <Route path="/minha-comissao-booking/:id" element={<Navigate to="/minha-caixa" replace />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route
+              path="/admin/videos-whatsapp"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminVideosWhatsapp />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin/bloqueios-datas"
               element={

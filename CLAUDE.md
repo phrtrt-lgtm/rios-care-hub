@@ -73,7 +73,7 @@ Pedido do gestor: pôr no portal os proprietários da Hostex que não tinham con
 
 - **Proprietário:** `/minha-caixa`, `/resultados` (também admin e agent, ver §3.12), `/minhas-cobrancas`, `/novo-ticket`, `/meus-chamados`, `/vistorias`, `/minha-curadoria`, `/minhas-comissoes-booking`, `/relatorio-financeiro`, `/contrato/:id`, `/bem-vindo`
 - **Equipe:** `/painel`, `/todos-tickets`, `/propriedades`, `/gerenciar-cobrancas`, `/admin/vistorias*`, `/admin/chamados`, `/admin/manutencoes*`, `/booking-comissoes`, `/admin/central-hostex`, `/admin/contratos*`, `/admin/curadorias`, `/ajustes` (§3.13) e `/compras` (§3.14), as duas também para `cleaner`, `/tarefas-rua` (§3.15), `/novos-imoveis` (§3.19)
-- **Só admin:** `/configuracao-email`, `/configuracao-ia`, `/admin/gerenciar-usuarios`, `/admin/cadastrar-equipe`, `/admin/vistorias/configuracoes`
+- **Só admin:** `/admin/videos-whatsapp` (§3.23), `/configuracao-email`, `/configuracao-ia`, `/admin/gerenciar-usuarios`, `/admin/cadastrar-equipe`, `/admin/vistorias/configuracoes`
 - **`cleaner`:** `/faxineira`, `/rotina-profissional`, `/protocolo-trabalho`, `/ajustes`, `/compras`
 
 > `/calendario-reservas` **redireciona para `/admin/central-hostex`** (`src/App.tsx:527`), área da equipe. A regra "proprietário não vê calendário de reservas" está respeitada.
@@ -512,6 +512,18 @@ Pedido do gestor: hospedar no portal, ligada ao proprietário, a proposta decora
 - **Proprietário:** publicada, entra no `OwnerCuradoriaBanner` de `/minha-caixa` e em `/minha-curadoria`, em cartões (uma por imóvel). Nenhuma notificação automática. A curadoria antiga, sem `html_path`, segue com PIX como antes.
 - **Sem conta no portal não dá para hospedar:** `owner_id` é obrigatório. Para um interessado, peça a ficha em `/cadastro-imovel` (vira pré-cadastro, que aparece no seletor).
 - O `types.ts` ainda não tem as colunas nem a RPC: `tabelaCuradorias()` em `src/lib/curadoriaHtml.ts` usa o cliente sem tipos, e `/bem-vindo` usa `.filter()`. Trocar quando o Lovable regenerar.
+
+### 3.23 Vídeo institucional por WhatsApp (`/admin/videos-whatsapp`, desde 2026-12-10)
+Pedido do gestor: disparar os vídeos institucionais aos proprietários pelo WhatsApp oficial, com o vídeo tocando dentro da conversa. Só admin; cada envio é ele quem dispara e confirma (memória "aviso mínimo ao proprietário": isto não é aviso automático).
+
+- **Modelo da Meta:** `video_institucional_rios` (secret `WA_TEMPLATE_VIDEO` muda o nome), categoria **marketing**, pt_BR, cabeçalho de **vídeo**, corpo `Olá, {{1}}! Aqui é da RIOS Hospedagens.` + `{{2}}` + `Um abraço da equipe RIOS.`, rodapé `RIOS Hospedagens`. O texto está também em `MODELO_CORPO` (`src/lib/videoWhatsapp.ts`) para a prévia: mudou na Meta, mude ali. Marketing custa mais por envio e a Meta pode não entregar a quem já recebeu muito marketing.
+- **Vídeo:** MP4 de até **16 MB** (limite da Meta), no bucket público `videos` (raiz ou `whatsapp/`); a tela lista os MP4, mostra o tamanho e sobe novos para `whatsapp/`. O do portal comprimido para o WhatsApp (540×960, 2min58, 14,3 MB) fica em `C:/Users/pc/rios-video/sistema-proprietario/out/portal-proprietario-whatsapp.mp4` (ffmpeg em duas passadas, 600k de vídeo + 64k AAC).
+- **Function `enviar-video-whatsapp`** (`exigirPapel(["admin"])`): `{acao:"teste", video_path, texto, telefone}` manda um só; `{acao:"enviar", titulo, video_path, texto, owner_ids}` cria o registro e manda um por um (falha de um não pára os outros), com `{{1}}` = primeiro nome e `{{2}}` = texto numa linha só (a Meta recusa quebra de linha em parâmetro). Confere no Storage que o vídeo existe, é MP4 e cabe nos 16 MB.
+- **Central de WhatsApp** (projeto Sistema de Roupas de Cama, function `notificar`) aceita desde 2026-12-10 `cabecalho: { tipo: "video" | "image" | "document", link }` (commit `b185c1e` de lá, publicado pelo agente do Lovable, 0,8 crédito). Sem o campo, igual a antes.
+- **Tabelas** `whatsapp_videos` (envio: título, vídeo, texto, `teste`, autor) e `whatsapp_videos_envios` (uma linha por proprietário: telefone, `status` `pendente`/`enviado`/`falhou`/`sem_telefone`, `message_id`, `erro`). Só admin lê; só a service role grava. Migration `20261210120000_whatsapp_videos.sql`, **aplicada em 2026-12-10** pelo `query_database` (o aviso dele diz que a mudança não está nas migrations do Drizzle). O `types.ts` não as tem: `semTipos()`.
+- **Tela:** vídeo · texto (com teste para um número) · prévia de como chega · proprietários com telefone (busca por nome ou imóvel, marcar todos) · barra fixa "Enviar para N" com confirmação · histórico com o resultado de cada um. Atalho "Vídeo por WhatsApp" no grupo Criar do painel.
+- Em 2026-12-10: 64 proprietários, 52 com telefone.
+- **Não faz:** lista de quem pediu para não receber (o admin desmarca a cada envio); entrega/leitura (a central não guarda os webhooks de status da Meta: "enviado" é a Meta ter aceitado); agendamento.
 
 ---
 
