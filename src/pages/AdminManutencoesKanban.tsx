@@ -21,6 +21,7 @@ import { ArrowLeft, Search, Phone, Calendar, Clock, Building, User, ChevronRight
 import { CHARGE_CATEGORY_OPTIONS } from "@/constants/chargeCategories";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaintenanceChatDialog } from "@/components/MaintenanceChatDialog";
+import { ehPedidoDoProprietario } from "@/lib/ticketMeta";
 import { CompleteMaintenanceDialog } from "@/components/CompleteMaintenanceDialog";
 
 type TicketStatus = "novo" | "em_analise" | "aguardando_info" | "em_execucao" | "concluido" | "cancelado";
@@ -131,6 +132,10 @@ const AdminManutencoesKanban = () => {
           scheduled_at,
           service_provider_id,
           cost_responsible,
+          ticket_type,
+          kind,
+          charge_draft_amount_cents,
+          criador:profiles!tickets_created_by_fkey(role),
           property:properties(id, name, cover_photo_url),
           owner:profiles!tickets_owner_id_fkey(id, name),
           service_provider:service_providers(id, name, phone)
@@ -144,7 +149,8 @@ const AdminManutencoesKanban = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data as unknown as MaintenanceTicket[];
+      // Pedido aberto pelo proprietário e ainda não assumido fica em Chamados.
+      return (data || []).filter((t) => !ehPedidoDoProprietario(t)) as unknown as MaintenanceTicket[];
     },
   });
 

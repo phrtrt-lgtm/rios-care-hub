@@ -440,7 +440,7 @@ export function GroupRow({
                   </Etiqueta>
                 </div>
               ) : group.id === "cobranca_hospede" ? (
-                // Prazo da cobrança ao hóspede: check-out + 14 dias.
+                // Prazo da cobrança ao hóspede: até 14 dias depois do check-out.
                 <div className="flex justify-center px-1 py-2">
                   {item.guest_charge_dismissed_at ? (
                     <Etiqueta tom="neutral" ponto title="O hóspede já foi cobrado; sai da lista quando a manutenção for feita">
@@ -452,7 +452,7 @@ export function GroupRow({
                       ponto
                       title={
                         item.guest_checkout_date
-                          ? `Check-out do hóspede em ${item.guest_checkout_date.slice(0, 10).split("-").reverse().join("/")}; a cobrança pode ser feita 14 dias depois`
+                          ? `Check-out do hóspede em ${item.guest_checkout_date.slice(0, 10).split("-").reverse().join("/")}; o Airbnb aceita o pedido até 14 dias depois`
                           : "Informe o check-out do hóspede na edição da manutenção"
                       }
                     >

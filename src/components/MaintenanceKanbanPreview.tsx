@@ -19,6 +19,7 @@ import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { useChatPreloader } from "@/hooks/useChatPreloader";
 import { MaintenanceChatDialog } from "./MaintenanceChatDialog";
 import { buscarCobrancaJaLancada } from "@/lib/cobrancaDuplicada";
+import { ehPedidoDoProprietario } from "@/lib/ticketMeta";
 import {
   BotaoLinha,
   CaixaCarregando,
@@ -104,6 +105,8 @@ export function MaintenanceKanbanPreview() {
         .from("tickets")
         .select(`
           id, subject, status, scheduled_at, service_provider_id, cost_responsible,
+          ticket_type, kind, charge_draft_amount_cents,
+          criador:profiles!tickets_created_by_fkey(role),
           property:properties(name),
           service_provider:service_providers(id, name, phone)
         `)
@@ -119,7 +122,8 @@ export function MaintenanceKanbanPreview() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setTickets(data || []);
+      // Pedido aberto pelo proprietário e ainda não assumido fica na caixa Chamados.
+      setTickets((data || []).filter((t) => !ehPedidoDoProprietario(t)));
     } catch (error) {
       console.error("Error fetching maintenance tickets:", error);
     } finally {

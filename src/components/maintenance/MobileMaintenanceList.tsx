@@ -4,6 +4,7 @@ import type { JanelaImovel } from "@/hooks/useJanelaImoveis";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
+  Archive,
   ChevronDown,
   ChevronRight,
   Paperclip,
@@ -44,6 +45,7 @@ import { SeloContagem } from "@/components/painel/CaixaOperacao";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { valorDevido } from "@/lib/cobrancaMeta";
 import { COST_RESPONSIBLE_OPTIONS } from "@/components/maintenance/listaTipos";
+import { prazoHospede } from "@/lib/prazoHospede";
 
 export interface MobileMaintenanceItem {
   id: string;
@@ -61,6 +63,7 @@ export interface MobileMaintenanceItem {
   cost_responsible?: string | null;
   owner?: DonoWhatsapp | null;
   guest_charge_dismissed_at?: string | null;
+  guest_checkout_date?: string | null;
   whatsapp_status?: string | null;
   whatsapp_enviado_em?: string | null;
   whatsapp_lembrete_status?: string | null;
@@ -113,6 +116,8 @@ interface Props {
   downloadingIds?: Set<string>;
   onEdit: (item: MobileMaintenanceItem, isCharge: boolean) => void;
   onDelete: (item: MobileMaintenanceItem, isCharge: boolean) => void;
+  /** Tira o item da lista (vai para o Arquivo); o aviso tem "Desfazer". */
+  onArchive?: (item: MobileMaintenanceItem, isCharge: boolean) => void;
   onUpdateItem?: (id: string, field: string, value: any, isCharge: boolean) => void;
   onAttachmentAdded?: () => void;
   /** Depois de ligar/desligar ou enviar WhatsApp — recarrega as listas. */
@@ -223,6 +228,7 @@ export function MobileMaintenanceList({
   onEdit,
   onWhatsappAtualizado,
   onDelete,
+  onArchive,
   onUpdateItem,
   onAttachmentAdded,
   onBack,
@@ -438,6 +444,12 @@ export function MobileMaintenanceList({
                                 <span className="truncate">
                                   {rotulosServico(item.service_type).join(", ")}
                                 </span>
+                              )}
+                              {/* Cobrança de hóspede: último dia do prazo do Airbnb (check-out + 14). */}
+                              {group.id === "cobranca_hospede" && !item.guest_charge_dismissed_at && (
+                                <Etiqueta tom={prazoHospede(item.guest_checkout_date).tom} ponto className="shrink-0">
+                                  {prazoHospede(item.guest_checkout_date).texto}
+                                </Etiqueta>
                               )}
                             </div>
 
@@ -694,6 +706,21 @@ export function MobileMaintenanceList({
                               >
                                 <Pencil className="h-4 w-4" />
                               </button>
+                              {/* Custo de hóspede já feito não sai pelo arquivo: a saída é "Cobrada". */}
+                              {onArchive && !(group.id === "cobranca_hospede" && item.list_status === "feito") && (
+                                <button
+                                  type="button"
+                                  className="h-8 w-8 flex items-center justify-center rounded-full hover:bg-muted hover:text-foreground text-muted-foreground active:scale-95 transition-all"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onArchive(item, isCharge);
+                                  }}
+                                  aria-label="Arquivar"
+                                  title="Arquivar"
+                                >
+                                  <Archive className="h-4 w-4" />
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 className="h-8 w-8 flex items-center justify-center rounded-full hover:bg-destructive/10 hover:text-destructive text-muted-foreground active:scale-95 transition-all"

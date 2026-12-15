@@ -36,6 +36,7 @@ import { useJanelaImoveis } from "@/hooks/useJanelaImoveis";
 import { useImoveisEmViabilizacao } from "@/hooks/useViabilizacoes";
 import { boardChange, deriveBoard, type Board } from "@/lib/maintenanceBoard";
 import { estaVencida } from "@/lib/vencimento";
+import { ehPedidoDoProprietario } from "@/lib/ticketMeta";
 import { LembreteAtrasoConfig } from "@/components/maintenance/LembreteAtrasoConfig";
 import type { DonoWhatsapp } from "@/components/maintenance/WhatsappAcaoLinha";
 import { enviarLembreteAtraso, temWhatsapp } from "@/lib/lembreteAtraso";
@@ -375,6 +376,8 @@ export default function AdminManutencoesLista() {
           charges(ticket_id, amount_cents, management_contribution_cents, service_type, status, created_at, archived_at, paid_at),
           reais:charges(id),
           ticket_type,
+          kind,
+          criador:profiles!tickets_created_by_fkey(role),
           property:properties(id, name),
           owner:profiles!tickets_owner_id_fkey(id, name, notificar_whatsapp, phone)
         `)
@@ -431,6 +434,9 @@ export default function AdminManutencoesLista() {
 
       return (data || [])
         .filter(t => {
+          // Pedido de manutenção aberto pelo proprietário e ainda não assumido
+          // pela equipe fica em Chamados, não aqui (ver ehPedidoDoProprietario).
+          if (ehPedidoDoProprietario(t)) return false;
           // Se o ticket está concluido E já existe QUALQUER cobrança real (paga, pendente, vencida, etc.),
           // não mostrar aqui — ela aparece nas cobranças (pendentes ou no histórico financeiro)
           if (t.status === "concluido" && ticketsWithRealCharge.has(t.id)) {
@@ -771,6 +777,31 @@ export default function AdminManutencoesLista() {
       toast.error("Erro ao arquivar itens");
     },
   });
+
+  // Arquivar um item só (versão de celular, que não tem seleção em lote). É a
+  // mesma gravação do "Arquivar" da seleção; como um toque basta, o aviso
+  // oferece "Desfazer".
+  const arquivarItem = useCallback(async (item: { id: string }, ehCobranca: boolean, desfazer = false) => {
+    try {
+      const { error } = await supabase
+        .from(ehCobranca ? "charges" : "tickets")
+        .update({ archived_at: desfazer ? null : new Date().toISOString() })
+        .eq("id", item.id);
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["maintenance-list-view"] });
+      queryClient.invalidateQueries({ queryKey: ["pending-charges-list"] });
+      if (desfazer) {
+        toast.success("Voltou para a lista.");
+      } else {
+        toast.success("Item arquivado.", {
+          action: { label: "Desfazer", onClick: () => void arquivarItem(item, ehCobranca, true) },
+        });
+      }
+    } catch (erro) {
+      console.error("Erro ao arquivar item:", erro);
+      toast.error(desfazer ? "Não foi possível desfazer" : "Não foi possível arquivar");
+    }
+  }, [queryClient]);
 
   const handleArchive = useCallback(() => {
     if (selectedIds.size === 0) return;
@@ -1153,7 +1184,7 @@ export default function AdminManutencoesLista() {
         (t.subject.toLowerCase().includes(searchLower) ||
          t.property?.name.toLowerCase().includes(searchLower))
       )
-      // Check-out mais antigo primeiro (é o que libera a cobrança antes); sem data no fim.
+      // Check-out mais antigo primeiro (é o prazo de 14 dias que vence antes); sem data no fim.
       .sort((a, b) =>
         (a.guest_checkout_date ?? "9999").localeCompare(b.guest_checkout_date ?? "9999") ||
         a.created_at.localeCompare(b.created_at),
@@ -1555,6 +1586,7 @@ export default function AdminManutencoesLista() {
           onDelete={(item, isCharge) =>
             setDeleteDialog({ open: true, item: item as any, isCharge })
           }
+          onArchive={(item, isCharge) => void arquivarItem(item, isCharge)}
           onUpdateItem={(id, field, value, isCharge) =>
             handleUpdateItem(id, field, value, isCharge)
           }

@@ -3,7 +3,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { saveScrollPosition } from "@/lib/navigation";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Ticket, ArrowRight, MessageSquare } from "lucide-react";
+import { Ticket, ArrowRight, MessageSquare, Wrench } from "lucide-react";
+import { Etiqueta } from "@/components/painel/Etiqueta";
+import { FILTRO_CHAMADOS_EQUIPE, entraEmChamados } from "@/lib/ticketMeta";
 import { QuickAttachmentButton } from "./QuickAttachmentButton";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { useChatPreloader } from "@/hooks/useChatPreloader";
@@ -66,16 +68,20 @@ export function ChamadosKanbanPreview() {
         .from("tickets")
         .select(`
           id, subject, status, ticket_type, created_at,
+          kind, charge_draft_amount_cents, scheduled_at,
+          criador:profiles!tickets_created_by_fkey(role),
           property:properties(name),
           owner:profiles!tickets_owner_id_fkey(name)
         `)
-        .neq("ticket_type", "manutencao")
+        // Chamados + pedidos de manutenção abertos pelo proprietário que a
+        // equipe ainda não assumiu (ver entraEmChamados em ticketMeta.ts).
+        .or(FILTRO_CHAMADOS_EQUIPE)
         .neq("status", "cancelado")
         .neq("status", "concluido")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setTickets((data || []) as OwnerTicket[]);
+      setTickets((data || []).filter((t) => entraEmChamados(t)) as OwnerTicket[]);
     } catch (error) {
       console.error("Error fetching tickets:", error);
     } finally {
@@ -94,6 +100,8 @@ export function ChamadosKanbanPreview() {
       key={ticket.id}
       titulo={ticket.property?.name || "Sem unidade"}
       subtitulo={ticket.subject}
+      // Pedido de manutenção aberto pelo proprietário (fica aqui até a equipe assumir).
+      meta={ticket.ticket_type === "manutencao" ? <Etiqueta tom="info" icone={<Wrench />}>Manutenção</Etiqueta> : undefined}
       onClick={() => (saveScrollPosition(pathname), navigate(`/ticket-detalhes/${ticket.id}`))}
       acoes={
         <>

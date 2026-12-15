@@ -38,13 +38,17 @@ interface Props {
 }
 
 const GRUPOS: { id: GuestChargeItem["grupo"]; titulo: string; tom: Tom }[] = [
-  { id: "pronta", titulo: "Prontas para cobrar", tom: "success" },
-  { id: "em_breve", titulo: "Em breve", tom: "neutral" },
+  { id: "acabando", titulo: "Prazo acabando: cobrar agora", tom: "destructive" },
+  { id: "no_prazo", titulo: "Dentro do prazo de 14 dias", tom: "info" },
+  { id: "vencido", titulo: "Prazo de 14 dias vencido", tom: "neutral" },
   { id: "sem_data", titulo: "Sem data de check-out — informe a data para entrar na contagem", tom: "warning" },
 ];
 
 /**
  * Lembrete de cobranças de hóspede.
+ *
+ * O Airbnb aceita o pedido de reembolso até 14 dias depois do check-out, então
+ * o destaque é o prazo acabando, não o prazo cumprido (`src/lib/prazoHospede.ts`).
  *
  * Fechado, é uma linha só com os totais — lembra sem ocupar o topo do painel.
  * Aberto, mostra a lista inteira (antes eram 3 itens e um "+ N mais" que não
@@ -62,10 +66,12 @@ export function GuestChargeReminders({ open, onOpenChange, onOpenDetail }: Props
 
   if (isLoading) return null;
 
-  const prontas = itens.filter((i) => i.grupo === "pronta");
-  const emBreve = itens.filter((i) => i.grupo === "em_breve");
+  const acabando = itens.filter((i) => i.grupo === "acabando");
+  const noPrazo = itens.filter((i) => i.grupo === "no_prazo");
+  const vencidas = itens.filter((i) => i.grupo === "vencido");
   const semData = itens.filter((i) => i.grupo === "sem_data");
-  const proxima = emBreve[0]?.days_until_charge;
+  const ultimoDiaHoje = acabando.filter((i) => i.dias_restantes === 0).length;
+  const proxima = noPrazo[0]?.cobrar_ate;
 
   const arquivar = async (item: GuestChargeItem) => {
     setArquivandoId(item.id);
@@ -178,7 +184,7 @@ export function GuestChargeReminders({ open, onOpenChange, onOpenDetail }: Props
     </Button>
   );
 
-  const tomCabecalho: Tom = prontas.length > 0 ? "success" : "warning";
+  const tomCabecalho: Tom = ultimoDiaHoje > 0 ? "destructive" : acabando.length > 0 ? "warning" : "info";
 
   if (itens.length === 0) {
     return (
@@ -199,7 +205,7 @@ export function GuestChargeReminders({ open, onOpenChange, onOpenDetail }: Props
       id="lembrete-hospede"
       className={cn(
         "rounded-xl border border-border/70 bg-card shadow-sm",
-        prontas.length > 0 && "border-success/40",
+        ultimoDiaHoje > 0 ? "border-destructive/40" : acabando.length > 0 && "border-warning/40",
       )}
     >
       {/* Linha de resumo — sempre visível */}
@@ -224,15 +230,21 @@ export function GuestChargeReminders({ open, onOpenChange, onOpenDetail }: Props
         {/* No celular os selos vão para a linha de baixo: espremidos ao lado do
             título, o texto quebrava dentro da pílula de altura fixa. */}
         <div className="order-last flex basis-full flex-wrap items-center gap-1.5 sm:order-none sm:basis-auto sm:flex-1 [&>span]:whitespace-nowrap">
-          {prontas.length > 0 && (
-            <SeloContagem tom="success">
-              {prontas.length} {prontas.length === 1 ? "pronta" : "prontas"} para cobrar
+          {acabando.length > 0 && (
+            <SeloContagem tom={ultimoDiaHoje > 0 ? "destructive" : "warning"}>
+              {acabando.length} com prazo acabando
+              {ultimoDiaHoje > 0 && ` · ${ultimoDiaHoje} com último dia hoje`}
             </SeloContagem>
           )}
-          {emBreve.length > 0 && (
+          {noPrazo.length > 0 && (
             <SeloContagem className="font-medium">
-              {emBreve.length} em breve
-              {proxima != null && ` · próxima em ${proxima} ${proxima === 1 ? "dia" : "dias"}`}
+              {noPrazo.length} no prazo
+              {proxima && ` · próxima até ${formatarData(proxima, "dd/MM")}`}
+            </SeloContagem>
+          )}
+          {vencidas.length > 0 && (
+            <SeloContagem className="font-medium" title="O Airbnb aceita o pedido até 14 dias depois do check-out">
+              {vencidas.length} com prazo vencido
             </SeloContagem>
           )}
           {semData.length > 0 && (
@@ -439,7 +451,7 @@ const BOTAO_ICONE = "h-9 w-9 shrink-0 p-0 lg:h-7 lg:w-7";
 
 /**
  * Linha detalhada de uma cobrança de hóspede: dano e imóvel, check-out, valor
- * (editável), prazo, situação da manutenção e as ações — ver galeria,
+ * (editável), último dia do prazo, situação da manutenção e as ações — ver galeria,
  * adicionar anexo, baixar tudo em .zip e marcar como cobrada.
  *
  * No celular vira um cartão em três faixas (título + situação, dados, ações);
@@ -497,16 +509,31 @@ function LinhaHospede({
             onSalvar={onSalvarValor}
           />
         </Dado>
-        <Dado rotulo="Cobrar">
-          {item.grupo === "pronta" ? (
-            <span className="text-success">Já pode</span>
-          ) : item.grupo === "em_breve" && item.days_until_charge != null ? (
-            <>
-              em {item.days_until_charge} {item.days_until_charge === 1 ? "dia" : "dias"}
-              {item.cobrar_a_partir_de && (
-                <span className="font-normal text-muted-foreground"> · {formatarData(item.cobrar_a_partir_de, "dd/MM")}</span>
-              )}
-            </>
+        <Dado rotulo="Cobrar até">
+          {item.cobrar_ate && item.dias_restantes != null ? (
+            item.grupo === "vencido" ? (
+              <>
+                <span className="text-destructive">Vencido</span>
+                <span className="font-normal text-muted-foreground"> · {formatarData(item.cobrar_ate, "dd/MM")}</span>
+              </>
+            ) : (
+              <>
+                <span
+                  className={cn(
+                    item.dias_restantes === 0 ? "text-destructive" : item.grupo === "acabando" && "text-warning",
+                  )}
+                >
+                  {item.dias_restantes === 0 ? "Hoje" : formatarData(item.cobrar_ate, "dd/MM")}
+                </span>
+                <span className="font-normal text-muted-foreground">
+                  {item.dias_restantes === 0
+                    ? " · último dia"
+                    : item.dias_restantes === 1
+                      ? " · amanhã"
+                      : ` · ${item.dias_restantes} dias`}
+                </span>
+              </>
+            )
           ) : (
             <span className="text-muted-foreground">—</span>
           )}

@@ -689,7 +689,7 @@ export default function NovaManutencao({ editId, onClose, onSaved }: NovaManuten
                 required={costResponsible === 'guest'}
               />
               <p className="text-xs text-muted-foreground">
-                O lembrete de cobrança aparecerá 14 dias após esta data (regra Airbnb)
+                O hóspede precisa ser cobrado em até 14 dias depois desta data (prazo do Airbnb)
               </p>
             </div>
           </div>

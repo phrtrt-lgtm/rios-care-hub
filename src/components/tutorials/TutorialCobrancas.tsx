@@ -284,11 +284,11 @@ export function TutorialCobrancas() {
               <CardContent className="pt-4 space-y-3">
                 <p className="text-sm">
                   <span className="font-medium text-orange-700">⚠️ Regra do Airbnb:</span> Cobranças de hóspedes 
-                  só podem ser realizadas <span className="font-medium">14 dias após o checkout</span>.
+                  precisam ser pedidas em <span className="font-medium">até 14 dias depois do checkout</span>.
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  O sistema automaticamente rastreia a data de checkout e exibe lembretes quando a cobrança 
-                  estiver disponível para ser enviada ao hóspede via plataforma.
+                  O sistema rastreia a data de checkout e mostra o último dia do prazo de cada cobrança, 
+                  com destaque quando faltam 3 dias ou menos.
                 </p>
               </CardContent>
             </Card>

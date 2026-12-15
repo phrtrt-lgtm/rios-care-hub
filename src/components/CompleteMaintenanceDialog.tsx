@@ -221,7 +221,7 @@ export function CompleteMaintenanceDialog({
                 onChange={(e) => setGuestCheckoutDate(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                O sistema enviará um aviso 14 dias antes do check-out para cobrar o hóspede.
+                O hóspede precisa ser cobrado em até 14 dias depois do check-out. O painel mostra o último dia.
               </p>
             </div>
           )}

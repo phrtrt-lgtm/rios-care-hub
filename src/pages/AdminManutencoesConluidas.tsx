@@ -16,6 +16,7 @@ import { Etiqueta } from "@/components/painel/Etiqueta";
 import type { Tom } from "@/components/painel/tons";
 import { EtiquetaStatusCobranca } from "@/components/cobrancas/EtiquetaStatusCobranca";
 import { formatarData } from "@/lib/cobrancaMeta";
+import { ehPedidoDoProprietario } from "@/lib/ticketMeta";
 import { RESPONSAVEL_CUSTO, type ResponsavelCusto } from "@/constants/chargeCategories";
 
 interface CompletedMaintenance {
@@ -86,6 +87,10 @@ const AdminManutencoesConluidas = () => {
           scheduled_at,
           cost_responsible,
           property_id,
+          ticket_type,
+          kind,
+          charge_draft_amount_cents,
+          criador:profiles!tickets_created_by_fkey(role),
           service_provider:service_providers(id, name, phone),
           owner:profiles!tickets_owner_id_fkey(id, name),
           charges(id, title, status, amount_cents)
@@ -98,7 +103,12 @@ const AdminManutencoesConluidas = () => {
         .order("updated_at", { ascending: false });
 
       if (error) throw error;
-      return data as unknown as CompletedMaintenance[];
+      // Chamado do proprietário que a equipe só respondeu e encerrou não é
+      // manutenção concluída (ver ehPedidoDoProprietario). O que virou cobrança
+      // continua no histórico.
+      return (data || []).filter(
+        (t) => !(ehPedidoDoProprietario(t) && (t.charges?.length ?? 0) === 0),
+      ) as unknown as CompletedMaintenance[];
     },
   });
 

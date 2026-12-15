@@ -16,7 +16,7 @@ import { MaintenanceChatDialog } from "@/components/MaintenanceChatDialog";
 import { BarraFiltros, CabecalhoPagina, PaginaInterna } from "@/components/painel/PaginaInterna";
 import { CaixaVazia, GrupoCaixa, MiniaturaImovel } from "@/components/painel/CaixaOperacao";
 import { EtiquetaPrioridadeTicket, EtiquetaTipoTicket } from "@/components/tickets/EtiquetasTicket";
-import { ORDEM_TIPO_TICKET, STATUS_TICKET, STATUS_TICKET_ABERTOS, TIPO_TICKET } from "@/lib/ticketMeta";
+import { FILTRO_CHAMADOS_EQUIPE, ORDEM_TIPO_TICKET, STATUS_TICKET, STATUS_TICKET_ABERTOS, TIPO_TICKET, entraEmChamados } from "@/lib/ticketMeta";
 import { cn } from "@/lib/utils";
 
 interface ChamadoQuadro {
@@ -43,8 +43,12 @@ interface ChamadoQuadro {
   } | null;
 }
 
-/** O quadro não mostra manutenções: elas têm lista própria. */
-const TIPOS_DO_QUADRO = ORDEM_TIPO_TICKET.filter((t) => t !== "manutencao");
+/**
+ * Manutenção da equipe tem lista própria e não entra aqui. O tipo
+ * "Manutenção" neste quadro é o pedido aberto pelo proprietário que a equipe
+ * ainda não assumiu (ver entraEmChamados em ticketMeta.ts).
+ */
+const TIPOS_DO_QUADRO = ORDEM_TIPO_TICKET;
 
 /** Prévia da última mensagem sem os tokens de menção e de negrito. */
 const resumoMensagem = (body: string) =>
@@ -58,7 +62,7 @@ const AdminChamadosKanban = () => {
   const [chatDialogOpen, setChatDialogOpen] = useState(false);
   const [chatTicket, setChatTicket] = useState<ChamadoQuadro | null>(null);
 
-  // Chamados abertos dos proprietários (sem manutenção)
+  // Chamados abertos dos proprietários (sem as manutenções da equipe)
   const { data: tickets, isLoading } = useQuery({
     queryKey: ["owner-tickets-kanban"],
     queryFn: async () => {
@@ -72,10 +76,14 @@ const AdminChamadosKanban = () => {
           ticket_type,
           priority,
           created_at,
+          kind,
+          charge_draft_amount_cents,
+          scheduled_at,
+          criador:profiles!tickets_created_by_fkey(role),
           property:properties(id, name, cover_photo_url),
           owner:profiles!tickets_owner_id_fkey(id, name)
         `)
-        .neq("ticket_type", "manutencao")
+        .or(FILTRO_CHAMADOS_EQUIPE)
         .neq("status", "cancelado")
         .neq("status", "concluido")
         .order("created_at", { ascending: false });
@@ -84,7 +92,7 @@ const AdminChamadosKanban = () => {
 
       // Fetch last message for each ticket
       const ticketsWithMessages = await Promise.all(
-        (data || []).map(async (ticket) => {
+        (data || []).filter((t) => entraEmChamados(t)).map(async (ticket) => {
           const { data: messages } = await supabase
             .from("ticket_messages")
             .select(`

@@ -49,6 +49,56 @@ export const NATUREZA_ITEM: Record<NaturezaItem, { rotulo: string; tom: Tom; des
 
 export const naturezaDe = (valor: unknown): NaturezaItem => (valor === "compra" ? "compra" : "manutencao");
 
+/**
+ * Pedido de manutenção aberto pelo proprietário (pelo "Novo chamado"), que a
+ * equipe ainda não assumiu. Desde 2026-12-11 (pedido do gestor: "embola
+ * muito") ele fica fora das listas de manutenção da equipe e aparece em
+ * Chamados, como os outros chamados do proprietário.
+ *
+ * Volta a ser item da lista de manutenções quando a equipe assume:
+ * - pelo botão "Levar para a lista de manutenções" do chamado, que grava
+ *   `kind = "maintenance"`; ou
+ * - sozinho, quando a equipe lança um valor ou agenda o serviço (senão um
+ *   pedido concluído com valor a cobrar ficaria sem lista nenhuma).
+ *
+ * "Aberto pelo proprietário" é o papel de quem criou, e não
+ * `created_by = owner_id`: imóvel registrado na conta de um admin daria falso
+ * positivo. Papel que a consulta não conseguiu ler conta como equipe, para o
+ * item nunca sumir das duas listas.
+ *
+ * Toda consulta que usa esta regra precisa selecionar estes campos; o trecho
+ * do criador é `criador:profiles!tickets_created_by_fkey(role)`.
+ */
+export interface OrigemTicket {
+  ticket_type: string | null;
+  kind: string | null;
+  charge_draft_amount_cents: number | null;
+  scheduled_at: string | null;
+  criador: { role: string | null } | null;
+}
+
+const PAPEIS_DE_PROPRIETARIO = ["owner", "pending_owner"];
+
+export function ehPedidoDoProprietario(t: OrigemTicket): boolean {
+  if (t.ticket_type !== "manutencao" || t.kind === "maintenance") return false;
+  if (!PAPEIS_DE_PROPRIETARIO.includes(t.criador?.role ?? "")) return false;
+  return !((t.charge_draft_amount_cents ?? 0) > 0) && !t.scheduled_at;
+}
+
+/**
+ * O que entra nas listas de Chamados da equipe: tudo que não é manutenção,
+ * mais os pedidos de manutenção do proprietário ainda não assumidos.
+ */
+export const entraEmChamados = (t: OrigemTicket): boolean =>
+  t.ticket_type !== "manutencao" || ehPedidoDoProprietario(t);
+
+/**
+ * Filtro do banco para as listas de Chamados (`.or(...)`): traz os que não
+ * são manutenção e as manutenções que podem ser pedido do proprietário (fora
+ * do fluxo da equipe e não arquivadas). Quem decide é `entraEmChamados`.
+ */
+export const FILTRO_CHAMADOS_EQUIPE = "ticket_type.neq.manutencao,and(kind.neq.maintenance,archived_at.is.null)";
+
 export const STATUS_TICKET: Record<StatusTicket, MetaStatus> = {
   novo: { rotulo: "Novo", tom: "info", aberto: true },
   em_analise: { rotulo: "Em análise", tom: "warning", aberto: true },

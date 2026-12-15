@@ -138,7 +138,7 @@ const phases: Phase[] = [
     dot: "bg-destructive",
     items: [
       { icon: CheckCircle2, text: "Manutenção concluída? Cria a cobrança no RIOS com o valor do serviço e o aporte de gestão — autonomia orientada por Paulo Henrique inicialmente" },
-      { icon: Calendar, text: "Hóspede causou dano? Cobre pela plataforma (Airbnb, Booking etc.) após 14 dias do check-out — registre o dia do check-out ao criar a manutenção", badge: "14 DIAS" },
+      { icon: Calendar, text: "Hóspede causou dano? Cobre pela plataforma (Airbnb, Booking etc.) em até 14 dias depois do check-out — registre o dia do check-out ao criar a manutenção", badge: "14 DIAS" },
       { icon: Timer, text: "Proprietário não pagou em 10 dias? Use a calculadora de débito em reserva para calcular o percentual. Paulo Henrique orienta — autonomia prevista para 2027", badge: "10 DIAS" },
       { icon: MapPin, text: "Dúvida sobre o valor do aporte? Consulte o histórico ou pergunte para a equipe" },
     ],

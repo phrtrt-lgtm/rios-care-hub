@@ -1,6 +1,6 @@
 import type { Tom } from "@/components/painel/tons";
 import type { DonoWhatsapp } from "@/components/maintenance/WhatsappAcaoLinha";
-import { DIAS_PARA_COBRAR_HOSPEDE } from "@/hooks/useGuestCharges";
+import { prazoHospede, type PrazoHospede } from "@/lib/prazoHospede";
 
 /**
  * Tipos e constantes da lista de manutenções (/admin/manutencoes-lista),
@@ -167,18 +167,12 @@ export interface InspectionItem {
 }
 
 /**
- * Prazo da cobrança ao hóspede a partir do check-out (coluna DATE, lida como
- * dia local): dá para cobrar 14 dias depois, a mesma regra do aviso do painel.
+ * Prazo da cobrança ao hóspede a partir do check-out: o pedido vale até 14
+ * dias depois (prazo final, não liberação). A regra é a do aviso do painel,
+ * em `src/lib/prazoHospede.ts`.
  */
-export function prazoCobrancaHospede(checkout?: string | null): { texto: string; tom: Tom } {
-  if (!checkout) return { texto: "Sem check-out", tom: "neutral" };
-  const [ano, mes, dia] = checkout.slice(0, 10).split("-").map(Number);
-  const libera = new Date(ano, mes - 1, dia + DIAS_PARA_COBRAR_HOSPEDE);
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const faltam = Math.round((libera.getTime() - hoje.getTime()) / 86_400_000);
-  if (faltam <= 0) return { texto: "Pode cobrar", tom: "success" };
-  return { texto: faltam === 1 ? "Cobrar amanhã" : `Cobrar em ${faltam} dias`, tom: "warning" };
+export function prazoCobrancaHospede(checkout?: string | null): PrazoHospede {
+  return prazoHospede(checkout);
 }
 
 /** Pausa entre um envio e outro no lote (e-mail + WhatsApp por item). */

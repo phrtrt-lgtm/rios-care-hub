@@ -387,7 +387,7 @@ export function CreateMaintenanceFromInspectionDialog({
                 <Alert className="border-warning/30 bg-warning/10 dark:bg-orange-950/30">
                   <AlertTriangle className="h-4 w-4 text-warning" />
                   <AlertDescription className="text-warning dark:text-orange-300">
-                    Esta manutenção <strong>não será visível</strong> para o proprietário. O lembrete de cobrança será exibido 14 dias após o check-out.
+                    Esta manutenção <strong>não será visível</strong> para o proprietário. O hóspede precisa ser cobrado em até 14 dias depois do check-out; o painel mostra o último dia.
                   </AlertDescription>
                 </Alert>
                 

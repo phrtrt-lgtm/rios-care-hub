@@ -23,6 +23,7 @@ import {
   Ticket as TicketIcon,
   Upload,
   User,
+  Wrench,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -43,7 +44,7 @@ import { CabecalhoPagina, PaginaInterna } from "@/components/painel/PaginaIntern
 import { CaixaCarregando, CaixaOperacao, SeloContagem } from "@/components/painel/CaixaOperacao";
 import { Definicao, ListaDefinicoes } from "@/components/painel/Definicoes";
 import { EtiquetaPrioridadeTicket, EtiquetaStatusTicket, EtiquetaTipoTicket } from "@/components/tickets/EtiquetasTicket";
-import { ORDEM_STATUS_TICKET, STATUS_TICKET, type StatusTicket } from "@/lib/ticketMeta";
+import { ORDEM_STATUS_TICKET, STATUS_TICKET, ehPedidoDoProprietario, type StatusTicket } from "@/lib/ticketMeta";
 import { EditMaintenanceDialog } from "@/components/EditMaintenanceDialog";
 import { EditTicketDialog } from "@/components/EditTicketDialog";
 import { CompleteMaintenanceDialog } from "@/components/CompleteMaintenanceDialog";
@@ -86,6 +87,9 @@ interface Chamado {
   charge_draft_category?: string | null;
   charge_draft_title?: string | null;
   charge_sent_at?: string | null;
+  scheduled_at?: string | null;
+  /** Papel de quem abriu o chamado (para reconhecer pedido do proprietário). */
+  criador?: { role: string | null } | null;
   profiles: {
     name: string;
     photo_url: string | null;
@@ -176,6 +180,7 @@ export default function TicketDetalhes() {
   const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [atualizandoStatus, setAtualizandoStatus] = useState(false);
+  const [levandoParaLista, setLevandoParaLista] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fimConversaRef = useRef<HTMLDivElement>(null);
   const totalMensagensAnterior = useRef(0);
@@ -246,6 +251,7 @@ export default function TicketDetalhes() {
         .select(`
           *,
           profiles!tickets_owner_id_fkey (name, photo_url),
+          criador:profiles!tickets_created_by_fkey (role),
           properties (name)
         `)
         .eq('id', id)
@@ -325,6 +331,23 @@ export default function TicketDetalhes() {
       toast({ title: "Erro ao agendar", description: mensagemErro(error), variant: "destructive" });
     } finally {
       setSavingSchedule(false);
+    }
+  };
+
+  // Pedido de manutenção do proprietário → item da lista de manutenções da
+  // equipe (ver ehPedidoDoProprietario em ticketMeta.ts).
+  const levarParaManutencoes = async () => {
+    if (!ticket) return;
+    setLevandoParaLista(true);
+    try {
+      const { error } = await supabase.from('tickets').update({ kind: 'maintenance' }).eq('id', ticket.id);
+      if (error) throw error;
+      setTicket({ ...ticket, kind: 'maintenance' });
+      toast({ title: "Está na lista de manutenções", description: "O pedido saiu de Chamados." });
+    } catch (error) {
+      toast({ title: "Não foi possível levar para a lista", description: mensagemErro(error), variant: "destructive" });
+    } finally {
+      setLevandoParaLista(false);
     }
   };
 
@@ -754,7 +777,16 @@ export default function TicketDetalhes() {
     !!ticket.charge_draft_amount_cents &&
     !ticket.charge_sent_at &&
     ticket.cost_responsible !== 'guest';
-  const mostrarAcoesEquipe = isTeamMember && (canUpdate || podeEnviarCobranca);
+  // Aberto pelo proprietário e ainda fora das listas de manutenção da equipe.
+  const pedidoDoProprietario = ehPedidoDoProprietario({
+    ticket_type: ticket.ticket_type,
+    kind: ticket.kind ?? null,
+    charge_draft_amount_cents: ticket.charge_draft_amount_cents ?? null,
+    scheduled_at: ticket.scheduled_at ?? null,
+    criador: ticket.criador ?? null,
+  });
+  const podeLevarParaLista = isTeamMember && pedidoDoProprietario && ticket.status !== 'cancelado';
+  const mostrarAcoesEquipe = isTeamMember && (canUpdate || podeEnviarCobranca || podeLevarParaLista);
   const subtituloCabecalho = `${ticket.properties?.name || "Sem imóvel"}${ticket.profiles?.name ? ` · ${ticket.profiles.name}` : ""}`;
 
   const acoesCabecalho = isTeamMember ? (
@@ -854,6 +886,18 @@ export default function TicketDetalhes() {
                   Concluir manutenção
                 </Button>
               </>
+            )}
+            {podeLevarParaLista && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={levarParaManutencoes}
+                disabled={levandoParaLista}
+                title="Pedido aberto pelo proprietário: fica em Chamados até a equipe levar para a lista de manutenções"
+              >
+                {levandoParaLista ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wrench className="h-4 w-4" />}
+                Levar para a lista de manutenções
+              </Button>
             )}
             {podeEnviarCobranca && (
               <SendToChargeButton

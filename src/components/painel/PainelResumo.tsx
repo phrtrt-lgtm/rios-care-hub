@@ -9,6 +9,7 @@ import { estaVencida } from "@/lib/vencimento";
 import { cn } from "@/lib/utils";
 import { Indicador, IndicadorSkeleton } from "./Indicador";
 import { valorDevido } from "@/lib/cobrancaMeta";
+import { ehPedidoDoProprietario } from "@/lib/ticketMeta";
 
 const STATUS_ABERTOS = ["novo", "em_analise", "aguardando_info", "em_execucao"] as const;
 
@@ -43,7 +44,7 @@ async function buscarResumo(): Promise<Resumo> {
       .eq("status", "novo"),
     supabase
       .from("tickets")
-      .select("status, scheduled_at")
+      .select("status, scheduled_at, ticket_type, kind, charge_draft_amount_cents, criador:profiles!tickets_created_by_fkey(role)")
       .eq("ticket_type", "manutencao")
       // Mesma definição da caixa Manutenções: compra de imóvel novo não conta.
       // `.filter` porque o types.ts ainda não tem `natureza` (trocar por `.eq` depois).
@@ -65,12 +66,15 @@ async function buscarResumo(): Promise<Resumo> {
     0,
   );
 
-  const abertas = manutencoes.data || [];
+  // Pedido de manutenção aberto pelo proprietário e ainda não assumido conta
+  // em Chamados, não em Manutenções: mesma regra das duas caixas.
+  const pedidosDoProprietario = (manutencoes.data || []).filter((t) => ehPedidoDoProprietario(t));
+  const abertas = (manutencoes.data || []).filter((t) => !ehPedidoDoProprietario(t));
 
   return {
     vencidas: vencidas.length,
     valorVencido,
-    chamadosNovos: chamados.count ?? 0,
+    chamadosNovos: (chamados.count ?? 0) + pedidosDoProprietario.filter((t) => t.status === "novo").length,
     manutencoesAbertas: abertas.length,
     manutencoesSemAgenda: abertas.filter(
       (t) => ["novo", "em_analise", "aguardando_info"].includes(t.status) && !t.scheduled_at,
@@ -92,9 +96,12 @@ export function PainelResumo({ onAbrirHospede }: { onAbrirHospede: () => void })
     staleTime: 60_000,
   });
   const { data: hospede = [] } = useGuestCharges();
-  const prontasHospede = hospede.filter((h) => h.grupo === "pronta").length;
+  // O Airbnb aceita o pedido até 14 dias depois do check-out: o número é o de
+  // cobranças com o prazo acabando (3 dias ou menos), não o das que venceram.
+  const acabandoHospede = hospede.filter((h) => h.grupo === "acabando");
+  const ultimoDiaHospede = acabandoHospede.filter((h) => h.dias_restantes === 0).length;
 
-  const grade = cn("grid grid-cols-2 gap-3", prontasHospede > 0 ? "lg:grid-cols-5" : "lg:grid-cols-4");
+  const grade = cn("grid grid-cols-2 gap-3", acabandoHospede.length > 0 ? "lg:grid-cols-5" : "lg:grid-cols-4");
 
   if (isLoading || !data) {
     return (
@@ -144,13 +151,18 @@ export function PainelResumo({ onAbrirHospede }: { onAbrirHospede: () => void })
           podeVerTodosTickets ? () => navigate("/todos-tickets?priority=urgente&status=abertos") : undefined
         }
       />
-      {prontasHospede > 0 && (
+      {acabandoHospede.length > 0 && (
         <Indicador
           rotulo="Cobrança de hóspede"
-          valor={prontasHospede}
-          detalhe={prontasHospede === 1 ? "pronta para cobrar" : "prontas para cobrar"}
+          valor={acabandoHospede.length}
+          detalhe={
+            ultimoDiaHospede > 0
+              ? `Prazo acabando · ${ultimoDiaHospede} com último dia hoje`
+              : "Prazo acabando: cobrar em até 3 dias"
+          }
           icone={<UserRound className="h-4 w-4" aria-hidden="true" />}
-          tom="success"
+          tom={ultimoDiaHospede > 0 ? "destructive" : "warning"}
+          realcarValor
           onClick={onAbrirHospede}
         />
       )}

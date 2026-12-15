@@ -1,9 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { addDays, differenceInDays, format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-
-/** Dias entre o check-out e o momento em que a cobrança ao hóspede pode ser feita. */
-export const DIAS_PARA_COBRAR_HOSPEDE = 14;
+import { prazoHospede, type SituacaoPrazoHospede } from "@/lib/prazoHospede";
 
 export interface GuestChargeItem {
   /** id do ticket de manutenção */
@@ -20,11 +17,11 @@ export interface GuestChargeItem {
   /** Manutenção já feita (ticket concluído; saiu da lista de manutenções). */
   feita: boolean;
   attachments_count: number;
-  /** Dia a partir do qual dá para cobrar (check-out + 14), "aaaa-mm-dd". */
-  cobrar_a_partir_de: string | null;
-  /** null quando não há data de check-out */
-  days_until_charge: number | null;
-  grupo: "pronta" | "em_breve" | "sem_data";
+  /** Último dia para pedir o reembolso ao hóspede (check-out + 14), "aaaa-mm-dd". */
+  cobrar_ate: string | null;
+  /** Dias até o último dia: 0 = é hoje, negativo = prazo vencido; null sem check-out. */
+  dias_restantes: number | null;
+  grupo: SituacaoPrazoHospede;
 }
 
 const STATUS_ENCERRADOS = new Set([
@@ -39,9 +36,11 @@ const STATUS_ENCERRADOS = new Set([
 /**
  * Manutenções cujo custo é do hóspede e que ainda precisam ser cobradas.
  *
- * Três grupos:
- * - pronta: passaram 14 dias do check-out, já dá para cobrar;
- * - em_breve: check-out recente (ou futuro), ainda dentro da janela;
+ * O Airbnb aceita o pedido até 14 dias depois do check-out: é prazo final
+ * (`src/lib/prazoHospede.ts`). Quatro grupos:
+ * - acabando: faltam 3 dias ou menos, ou é o último dia;
+ * - no_prazo: dentro dos 14 dias, com folga;
+ * - vencido: os 14 dias passaram;
  * - sem_data: ninguém informou o check-out — antes eram descartadas em silêncio
  *   e nunca apareciam no painel; agora aparecem para alguém preencher.
  *
@@ -78,7 +77,6 @@ export function useGuestCharges() {
         });
       }
 
-      const hoje = new Date();
       const itens: GuestChargeItem[] = [];
 
       for (const t of tickets || []) {
@@ -97,31 +95,24 @@ export function useGuestCharges() {
           attachments_count: (t.ticket_attachments as { count: number }[] | null)?.[0]?.count ?? 0,
         };
 
-        if (!t.guest_checkout_date) {
-          itens.push({ ...base, cobrar_a_partir_de: null, days_until_charge: null, grupo: "sem_data" });
-          continue;
-        }
-
-        // Coluna DATE: lida como dia local. `new Date("aaaa-mm-dd")` é meia-noite
-        // UTC, e no Brasil cai na véspera.
-        const [ano, mes, dia] = t.guest_checkout_date.slice(0, 10).split("-").map(Number);
-        const checkout = new Date(ano, mes - 1, dia);
-        const liberaEm = addDays(checkout, DIAS_PARA_COBRAR_HOSPEDE);
-        const faltam = differenceInDays(liberaEm, hoje);
+        const prazo = prazoHospede(t.guest_checkout_date);
         itens.push({
           ...base,
-          cobrar_a_partir_de: format(liberaEm, "yyyy-MM-dd"),
-          days_until_charge: Math.max(0, faltam),
-          grupo: differenceInDays(hoje, checkout) >= DIAS_PARA_COBRAR_HOSPEDE ? "pronta" : "em_breve",
+          cobrar_ate: prazo.ultimoDia,
+          dias_restantes: prazo.diasRestantes,
+          grupo: prazo.situacao,
         });
       }
 
-      const ordemGrupo = { pronta: 0, em_breve: 1, sem_data: 2 } as const;
-      return itens.sort(
-        (a, b) =>
-          ordemGrupo[a.grupo] - ordemGrupo[b.grupo] ||
-          (a.days_until_charge ?? 0) - (b.days_until_charge ?? 0),
-      );
+      const ordemGrupo = { acabando: 0, no_prazo: 1, vencido: 2, sem_data: 3 } as const;
+      return itens.sort((a, b) => {
+        const porGrupo = ordemGrupo[a.grupo] - ordemGrupo[b.grupo];
+        if (porGrupo !== 0) return porGrupo;
+        const da = a.dias_restantes ?? 0;
+        const db = b.dias_restantes ?? 0;
+        // No prazo: o que vence antes primeiro. Vencido: o que venceu há menos tempo primeiro.
+        return a.grupo === "vencido" ? db - da : da - db;
+      });
     },
   });
 }
