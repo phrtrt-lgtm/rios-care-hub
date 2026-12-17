@@ -11,6 +11,7 @@ import { ArrowLeft, Building2, Mail, Phone, Calendar, ChevronRight, FileText } f
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { PropertyReportsList } from "@/components/report/PropertyReportsList";
+import { CartaoRelatorioAnual } from "@/components/report/anual/CartaoRelatorioAnual";
 
 interface OwnerProfile {
   id: string;
@@ -174,6 +175,8 @@ export default function AdminRelatoriosProprietario() {
             </div>
           </CardContent>
         </Card>
+
+        {properties.length > 0 && <CartaoRelatorioAnual titularId={owner.id} />}
 
         {/* Properties + reports */}
         <div>

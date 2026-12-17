@@ -80,6 +80,7 @@ const AdminVideosWhatsapp = lazyPage(() => import("./pages/AdminVideosWhatsapp")
 const RelatorioFinanceiro = lazyPage(() => import("./pages/RelatorioFinanceiro"));
 const OwnerRelatorioFinanceiro = lazyPage(() => import("./pages/OwnerRelatorioFinanceiro"));
 const RelatoriosPropriedade = lazyPage(() => import("./pages/RelatoriosPropriedade"));
+const RelatorioAnual = lazyPage(() => import("./pages/RelatorioAnual"));
 const AdminFichasImoveis = lazyPage(() => import("./pages/AdminFichasImoveis"));
 const AdminRelatoriosFinanceiros = lazyPage(() => import("./pages/AdminRelatoriosFinanceiros"));
 const AdminComissaoRios = lazyPage(() => import("./pages/AdminComissaoRios"));
@@ -638,6 +639,15 @@ const App = () => (
               element={
                 <ProtectedRoute allowedRoles={['owner', 'agent', 'admin', 'maintenance']}>
                   <OwnerRelatorioFinanceiro />
+                </ProtectedRoute>
+              }
+            />
+            {/* Ano do proprietário, ao vivo, com PDF. A equipe abre com ?proprietario= ou ?imovel=. */}
+            <Route
+              path="/relatorio-anual"
+              element={
+                <ProtectedRoute allowedRoles={['owner', 'agent', 'admin', 'maintenance']}>
+                  <RelatorioAnual />
                 </ProtectedRoute>
               }
             />

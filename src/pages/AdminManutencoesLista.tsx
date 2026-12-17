@@ -778,7 +778,7 @@ export default function AdminManutencoesLista() {
     },
   });
 
-  // Arquivar um item só (versão de celular, que não tem seleção em lote). É a
+  // Arquivar um item só (ícone da linha no computador e do cartão no celular). É a
   // mesma gravação do "Arquivar" da seleção; como um toque basta, o aviso
   // oferece "Desfazer".
   const arquivarItem = useCallback(async (item: { id: string }, ehCobranca: boolean, desfazer = false) => {
@@ -788,6 +788,13 @@ export default function AdminManutencoesLista() {
         .update({ archived_at: desfazer ? null : new Date().toISOString() })
         .eq("id", item.id);
       if (error) throw error;
+      // Sai da seleção também, senão a barra do rodapé contaria um item que sumiu.
+      setSelectedIds((prev) => {
+        if (!prev.has(item.id)) return prev;
+        const novo = new Set(prev);
+        novo.delete(item.id);
+        return novo;
+      });
       queryClient.invalidateQueries({ queryKey: ["maintenance-list-view"] });
       queryClient.invalidateQueries({ queryKey: ["pending-charges-list"] });
       if (desfazer) {
@@ -1867,7 +1874,7 @@ export default function AdminManutencoesLista() {
                       <SortableHeader label="Etiqueta" field="service_type" currentSort={sortField} direction={sortDirection} onSort={handleSort} className="w-[112px] text-center" />
                       <th className="w-[112px] px-1 py-2 text-center font-medium">Quadro</th>
                       <SortableHeader label="Status" field="list_status" currentSort={sortField} direction={sortDirection} onSort={handleSort} className="w-[124px] text-center" />
-                      <th className="sticky right-0 z-[2] w-[150px] border-l border-border/60 bg-muted px-1 py-2 text-center font-medium">Ações</th>
+                      <th className="sticky right-0 z-[2] w-[188px] border-l border-border/60 bg-muted px-1 py-2 text-center font-medium">Ações</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1947,6 +1954,7 @@ export default function AdminManutencoesLista() {
                               onDelete={(item, isCharge) => {
                                 setDeleteDialog({ open: true, item, isCharge });
                               }}
+                              onArchive={(item, isCharge) => void arquivarItem(item, isCharge)}
                               onDebater={setItemDebate}
                               onVoltarManutencao={setItemVoltar}
                               onComprar={setItemCompra}

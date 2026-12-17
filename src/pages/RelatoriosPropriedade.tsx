@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { MobileHeader } from "@/components/MobileHeader";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { CartaoRelatorioAnual } from "@/components/report/anual/CartaoRelatorioAnual";
 
 interface FinancialReport {
   id: string;
@@ -86,6 +87,8 @@ export default function RelatoriosPropriedade() {
 
       <div className="p-4 max-w-2xl mx-auto space-y-4">
         <p className="text-sm text-muted-foreground">{propertyName}</p>
+
+        {propertyId && <CartaoRelatorioAnual imovelId={propertyId} />}
 
         {loading ? (
           <div className="space-y-3">

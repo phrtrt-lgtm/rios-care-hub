@@ -3,7 +3,7 @@ import { CelulaCheckout, CelulaEstadoHoje } from "@/components/listas/EstadoImov
 import { ordemCheckout, ordemEstado, type JanelaImovel } from "@/hooks/useJanelaImoveis";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Download, Loader2, MessageSquare, CheckCheck, MessagesSquare, Paperclip, Pencil, Plus, ShoppingCart, Trash2, Undo2 } from "lucide-react";
+import { Archive, ChevronDown, ChevronRight, Download, Loader2, MessageSquare, CheckCheck, MessagesSquare, Paperclip, Pencil, Plus, ShoppingCart, Trash2, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -54,6 +54,8 @@ interface GroupRowProps {
   onOpenSheet?: (id: string) => void;
   onEdit: (item: MaintenanceItem, isCharge: boolean) => void;
   onDelete: (item: MaintenanceItem, isCharge: boolean) => void;
+  /** Tira o item da lista (vai para o Arquivo); o aviso tem "Desfazer". */
+  onArchive?: (item: MaintenanceItem, isCharge: boolean) => void;
   /** Abre a manutenção como chamado para o proprietário (quadros abertos). */
   onDebater?: (item: MaintenanceItem) => void;
   /** Devolve à lista de manutenções um item em debate. */
@@ -88,6 +90,7 @@ export function GroupRow({
   onOpenSheet,
   onEdit,
   onDelete,
+  onArchive,
   onDebater,
   onVoltarManutencao,
   onComprar,
@@ -498,8 +501,8 @@ export function GroupRow({
               )}
             </td>
 
-            {/* WhatsApp / Editar / Excluir */}
-            <td className={cn("sticky right-0 z-[1] p-0 w-[150px] border-l border-border/60", fundoFixo)} data-no-sheet onClick={(e) => e.stopPropagation()}>
+            {/* WhatsApp / Editar / Arquivar / Excluir */}
+            <td className={cn("sticky right-0 z-[1] p-0 w-[188px] border-l border-border/60", fundoFixo)} data-no-sheet onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-end gap-1 px-1 py-2">
                 {onCobrada && group.id === "cobranca_hospede" && !item.guest_charge_dismissed_at && (
                   <button
@@ -589,6 +592,21 @@ export function GroupRow({
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
+                {/* Custo de hóspede já feito não sai pelo arquivo: a saída é "Cobrada". */}
+                {onArchive && !(group.id === "cobranca_hospede" && item.list_status === "feito") && (
+                  <button
+                    type="button"
+                    className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onArchive(item, isCharge);
+                    }}
+                    title="Arquivar"
+                    aria-label="Arquivar"
+                  >
+                    <Archive className="h-3.5 w-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"

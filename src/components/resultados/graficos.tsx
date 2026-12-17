@@ -72,7 +72,7 @@ export function useNaTela<T extends Element>(ref: React.RefObject<T>): boolean {
 }
 
 /** Teto "redondo" para o eixo: 1, 2, 2,5 ou 5 × 10ⁿ. */
-function tetoRedondo(maximo: number): number {
+export function tetoRedondo(maximo: number): number {
   if (maximo <= 0) return 1;
   const p = Math.pow(10, Math.floor(Math.log10(maximo)));
   for (const m of [1, 2, 2.5, 5, 10]) if (maximo <= m * p) return m * p;
@@ -91,7 +91,7 @@ interface DicaProps {
 }
 
 /** Caixa de valores presa ao topo do gráfico, acompanhando o X apontado. */
-function Dica({ x, largura, titulo, children }: DicaProps) {
+export function Dica({ x, largura, titulo, children }: DicaProps) {
   const LARGURA_DICA = 188;
   const esquerda = Math.max(0, Math.min(largura - LARGURA_DICA, x - LARGURA_DICA / 2));
   return (
@@ -301,7 +301,7 @@ export function GraficoReceitaMensal({ serie, selecao, onSelecionarMes }: Receit
 }
 
 /** Coluna com o topo arredondado e a base reta (a base é a linha do zero). */
-function colunaArredondada(x: number, yTopo: number, w: number, h: number, raio: number): string {
+export function colunaArredondada(x: number, yTopo: number, w: number, h: number, raio: number): string {
   const r = Math.min(raio, w / 2, h);
   return `M${x},${yTopo + h} V${yTopo + r} Q${x},${yTopo} ${x + r},${yTopo} H${x + w - r} Q${x + w},${yTopo} ${x + w},${yTopo + r} V${yTopo + h} Z`;
 }
