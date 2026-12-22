@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Plus, DollarSign, ClipboardCheck, Ticket, Sparkles, PlayCircle } from "lucide-react";
+import { Plus, DollarSign, ClipboardCheck, Ticket, Sparkles, PlayCircle, Newspaper } from "lucide-react";
 import { AlertBanner } from "@/components/AlertBanner";
 import { PropostasPendentesCompletas } from "@/components/PropostasPendentesCompletas";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +23,7 @@ import { OwnerResumo } from "@/components/painel/OwnerResumo";
 import { ResultadosMini } from "@/components/resultados/ResultadosMini";
 import { OwnerAjuda } from "@/components/painel/OwnerAjuda";
 import { OwnerPreparacao } from "@/components/painel/OwnerPreparacao";
+import { EntradaNovidades } from "@/components/novidades/EntradaNovidades";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 
 export default function MinhaCaixa() {
@@ -76,6 +77,7 @@ export default function MinhaCaixa() {
   }, [user]);
 
   const maisAcoes: AcaoHeader[] = [
+    { rotulo: "Novidades da RIOS", icone: <Newspaper />, onClick: () => navigate("/novidades") },
     { rotulo: "Minhas cobranças", icone: <DollarSign />, onClick: () => navigate("/minhas-cobrancas") },
     { rotulo: "Meus chamados", icone: <Ticket />, onClick: () => navigate("/meus-chamados") },
     { rotulo: "Minha curadoria", icone: <Sparkles />, onClick: () => navigate("/minha-curadoria") },
@@ -114,7 +116,12 @@ export default function MinhaCaixa() {
       />
 
       <main className="container relative mx-auto flex flex-col gap-7 px-4 py-6 md:gap-8 md:py-8">
-        <PainelHero nome={profile?.name} subtitulo="Seus imóveis, cobranças e chamados em um lugar só." />
+        {/* As Novidades entram como pílula ao lado da saudação, não como bloco (painel enxuto). */}
+        <PainelHero
+          nome={profile?.name}
+          subtitulo="Seus imóveis, cobranças e chamados em um lugar só."
+          acoes={isOwner || isTeam ? <EntradaNovidades /> : undefined}
+        />
 
         {/* 0. Imóvel novo em preparação: só enquanto a viabilização está aberta (§3.19) */}
         {isOwner && <OwnerPreparacao />}

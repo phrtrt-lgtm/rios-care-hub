@@ -22,6 +22,7 @@ import { EnablePushNative } from "@/components/EnablePushNative";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { PainelHeader, type AcaoHeader } from "@/components/painel/PainelHeader";
 import { PainelHero } from "@/components/painel/PainelHero";
+import { EntradaNovidades } from "@/components/novidades/EntradaNovidades";
 import { PainelResumo } from "@/components/painel/PainelResumo";
 import { PainelAtalhos } from "@/components/painel/PainelAtalhos";
 import { TituloSecao } from "@/components/painel/TituloSecao";
@@ -123,7 +124,11 @@ export default function Painel() {
       />
 
       <main className="container relative mx-auto flex flex-col gap-7 px-4 py-6 md:gap-8 md:py-8">
-        <PainelHero nome={profile?.name} subtitulo="O que precisa de atenção hoje, em um lugar só." />
+        <PainelHero
+          nome={profile?.name}
+          subtitulo="O que precisa de atenção hoje, em um lugar só."
+          acoes={isTeam ? <EntradaNovidades /> : undefined}
+        />
 
         {/* 1. Lembretes do topo: cobrança de hóspede (uma linha fechado, lista
             completa aberto), ajustes avisados, lista de compras, tarefas de rua e conversas com proprietários */}

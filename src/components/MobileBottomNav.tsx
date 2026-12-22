@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Ticket, DollarSign, Wrench, Plus, X, BarChart3, ClipboardCheck, Package, SlidersHorizontal, ShoppingCart, Truck, Megaphone, HousePlus } from "lucide-react";
+import { Home, Ticket, DollarSign, Wrench, Plus, X, BarChart3, ClipboardCheck, Package, SlidersHorizontal, ShoppingCart, Truck, Megaphone, HousePlus, Newspaper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useMemo, useState } from "react";
@@ -29,6 +29,7 @@ const mainItems: NavItem[] = [
 const quickActions: NavItem[] = [
   { icon: Ticket, label: "Novo chamado", path: "/novo-ticket-massa", roles: ["admin", "maintenance", "agent"] },
   { icon: Ticket, label: "Novo chamado", path: "/novo-ticket", roles: ["owner"] },
+  { icon: Newspaper, label: "Novidades da RIOS", path: "/novidades", roles: ["owner"] },
   { icon: Wrench, label: "Nova Manutenção", path: "/admin/nova-manutencao", roles: ["admin", "maintenance"] },
   { icon: Package, label: "Reposição de Item", path: "/nova-cobranca?reposicao=true", roles: ["admin", "maintenance"] },
   { icon: SlidersHorizontal, label: "Avisar ajuste", path: "/ajustes?novo=1", roles: ["admin", "maintenance", "agent"] },
@@ -36,6 +37,8 @@ const quickActions: NavItem[] = [
   { icon: Truck, label: "Tarefa de rua", path: "/tarefas-rua?novo=1", roles: ["admin", "maintenance", "agent"] },
   { icon: Megaphone, label: "Avisar proprietário", path: "/avisos-proprietarios", roles: ["admin", "maintenance", "agent"] },
   { icon: HousePlus, label: "Registrar imóvel novo", path: "/novos-imoveis?novo=1", roles: ["admin", "maintenance", "agent"] },
+  // /admin/novidades é de admin e agent (App.tsx e a função novidades_editor no banco).
+  { icon: Newspaper, label: "Publicar novidade", path: "/admin/novidades?nova=1", roles: ["admin", "agent"] },
   { icon: BarChart3, label: "Relatório Manutenções", path: "/manutencoes", roles: ["admin", "maintenance", "agent"] },
   { icon: Wrench, label: "Relatório Manutenções", path: "/manutencoes", roles: ["owner"] },
   { icon: BarChart3, label: "Resumo Propriedades", path: "/resumo-propriedades", roles: ["owner"] },

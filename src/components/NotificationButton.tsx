@@ -69,7 +69,7 @@ const iconeNotificacao = (type: string) => {
   if (type.startsWith("maintenance") || type.startsWith("decision")) return <Wrench className="h-4 w-4" />;
   if (type === "vote" || type.startsWith("proposal")) return <Vote className="h-4 w-4" />;
   if (type.startsWith("alert")) return <AlertCircle className="h-4 w-4" />;
-  if (type === "resumo_diario") return <Newspaper className="h-4 w-4" />;
+  if (type === "resumo_diario" || type === "novidade") return <Newspaper className="h-4 w-4" />;
   if (type.startsWith("inspection")) return <ClipboardCheck className="h-4 w-4" />;
   if (type.startsWith("curation")) return <Sparkles className="h-4 w-4" />;
   if (type === "report") return <FileText className="h-4 w-4" />;

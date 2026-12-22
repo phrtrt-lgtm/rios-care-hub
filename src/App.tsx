@@ -106,6 +106,8 @@ const AdminContratoNovo = lazyPage(() => import("./pages/AdminContratoNovo"));
 const AdminContratoDetalhes = lazyPage(() => import("./pages/AdminContratoDetalhes"));
 
 const ContratoProprietario = lazyPage(() => import("./pages/ContratoProprietario"));
+const Novidades = lazyPage(() => import("./pages/Novidades"));
+const AdminNovidades = lazyPage(() => import("./pages/AdminNovidades"));
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -745,6 +747,10 @@ const App = () => (
             <Route path="/admin/contratos/:id" element={<ProtectedRoute allowedRoles={['admin']}><AdminContratoDetalhes /></ProtectedRoute>} />
             
             <Route path="/contrato/:id" element={<ProtectedRoute allowedRoles={['owner']}><ContratoProprietario /></ProtectedRoute>} />
+            {/* Novidades da RIOS: o feed (e a página de leitura de uma só) e a tela de publicação da equipe. */}
+            <Route path="/novidades" element={<ProtectedRoute allowedRoles={['owner', 'admin', 'agent', 'maintenance']}><Novidades /></ProtectedRoute>} />
+            <Route path="/novidades/:id" element={<ProtectedRoute allowedRoles={['owner', 'admin', 'agent', 'maintenance']}><Novidades /></ProtectedRoute>} />
+            <Route path="/admin/novidades" element={<ProtectedRoute allowedRoles={['admin', 'agent']}><AdminNovidades /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
