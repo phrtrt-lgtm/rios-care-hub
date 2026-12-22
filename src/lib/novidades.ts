@@ -1,8 +1,8 @@
 import { differenceInCalendarDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Camera, Lightbulb, Megaphone, MonitorSmartphone, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import type { Tom } from "@/components/painel/tons";
+import { BUCKET_NOVIDADES, ehCaminhoDoBucket, enderecoGuardado } from "@/lib/novidadesEnderecos";
 
 /**
  * Novidades da RIOS: o feed de notícias dos proprietários (`/novidades`) e a
@@ -10,7 +10,7 @@ import type { Tom } from "@/components/painel/tons";
  * vocabulário; as consultas estão em `src/hooks/useNovidades.ts`.
  */
 
-export const BUCKET_NOVIDADES = "novidades";
+export { BUCKET_NOVIDADES };
 
 export type CategoriaNovidade = "novidade" | "portal" | "mercado" | "dica" | "bastidores" | "comunicado";
 export type StatusNovidade = "rascunho" | "publicada" | "arquivada";
@@ -18,7 +18,7 @@ export type StatusNovidade = "rascunho" | "publicada" | "arquivada";
 export interface MidiaNovidade {
   id: string;
   tipo: "imagem" | "video";
-  /** Caminho no bucket `novidades` (ou endereço completo) */
+  /** Caminho no bucket `novidades` (ou endereço completo). A tela nunca usa o caminho direto: passa por `urlDaMidia` */
   caminho: string;
   largura: number;
   altura: number;
@@ -87,11 +87,31 @@ export const STATUS_NOVIDADE: Record<StatusNovidade, { rotulo: string; tom: Tom 
 /* Mídia                                                                       */
 /* -------------------------------------------------------------------------- */
 
-/** Endereço público de um arquivo do bucket; endereço completo ou de `public/` passa direto. */
+/**
+ * Endereço de um arquivo do bucket. O bucket é privado: o endereço é assinado,
+ * e quem busca as publicações já deixou tudo assinado (`assinarCaminhos`, em
+ * `novidadesEnderecos.ts`), então aqui a resposta é na hora. Sem assinatura
+ * (arquivo apagado, servidor fora do ar) volta `null` e a tela mostra o espaço
+ * vazio. Endereço completo ou de `public/` passa direto.
+ */
 export function urlDaMidia(caminho: string | null | undefined): string | null {
   if (!caminho) return null;
-  if (/^(https?:|blob:|data:)/.test(caminho) || caminho.startsWith("/")) return caminho;
-  return supabase.storage.from(BUCKET_NOVIDADES).getPublicUrl(caminho).data.publicUrl;
+  if (!ehCaminhoDoBucket(caminho)) return caminho;
+  return enderecoGuardado(caminho);
+}
+
+/** Todos os arquivos destas publicações, na ordem em que aparecem (as versões pequenas antes). */
+export function caminhosDasMidias(posts: ReadonlyArray<Pick<Novidade, "capa" | "midias">>): string[] {
+  const lista: string[] = [];
+  for (const p of posts) {
+    for (const m of p.midias) {
+      if (m.miniatura) lista.push(m.miniatura);
+      if (m.poster) lista.push(m.poster);
+      lista.push(m.caminho);
+    }
+    if (p.capa) lista.push(p.capa);
+  }
+  return lista;
 }
 
 /** A imagem que representa a mídia em tamanho cheio (no vídeo, o quadro de capa). */

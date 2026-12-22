@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { BUCKET_NOVIDADES, type MidiaNovidade } from "@/lib/novidades";
+import { assinarCaminhos } from "@/lib/novidadesEnderecos";
 
 /**
  * Preparo e envio das fotos e vídeos de uma novidade.
@@ -8,6 +9,9 @@ import { BUCKET_NOVIDADES, type MidiaNovidade } from "@/lib/novidades";
  * WebP na capa) e ganha uma miniatura de 640 px para o mosaico e para a cena
  * 3D. Vídeo: sobe como veio (o navegador não comprime) e ganha um quadro de
  * capa e a miniatura dele, tirados aqui mesmo.
+ *
+ * O bucket é privado: depois de enviar, os arquivos novos já são assinados,
+ * para aparecerem no editor na hora.
  */
 
 export const MAX_MIDIAS = 12;
@@ -174,6 +178,7 @@ export async function enviarMidia(novidadeId: string, arquivo: File, aoAndar?: (
     await enviarArquivo(`${base}-capa.jpg`, preparo.capa.blob, "image/jpeg");
     await enviarArquivo(`${base}-p.jpg`, preparo.miniatura.blob, "image/jpeg");
     await enviarArquivo(`${base}.${extensao}`, arquivo, tipo, aoAndar);
+    await assinarCaminhos([`${base}-p.jpg`, `${base}-capa.jpg`, `${base}.${extensao}`]);
     return {
       id,
       tipo: "video",
@@ -189,6 +194,7 @@ export async function enviarMidia(novidadeId: string, arquivo: File, aoAndar?: (
   const preparo = await prepararFoto(arquivo);
   await enviarArquivo(`${base}-p.jpg`, preparo.miniatura.blob, "image/jpeg");
   await enviarArquivo(`${base}.jpg`, preparo.principal.blob, "image/jpeg", aoAndar);
+  await assinarCaminhos([`${base}-p.jpg`, `${base}.jpg`]);
   return {
     id,
     tipo: "imagem",

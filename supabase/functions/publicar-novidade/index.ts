@@ -21,6 +21,10 @@
 //   "notificacao_rios" (padrão, já aprovado): nome · "Novidade: título" · resumo + link
 //   "novidade_rios" (imagem no cabeçalho; precisa existir e estar aprovado na
 //     Meta): nome · título · resumo, com a capa da publicação no cabeçalho.
+//
+// Capa: o bucket `novidades` é privado. A capa vai no e-mail e no cabeçalho do
+// WhatsApp por um endereço assinado aqui, com a service role, válido por um
+// ano (depois disso a imagem de um e-mail antigo deixa de abrir).
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.76.1";
 import { Resend } from "https://esm.sh/resend@2.0.0";
@@ -118,8 +122,27 @@ const escaparHtml = (s: string) =>
 
 const soDigitos = (s: string | null | undefined) => String(s ?? "").replace(/\D/g, "");
 
-const urlPublica = (caminho: string) =>
-  `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/${BUCKET}/${caminho.split("/").map(encodeURIComponent).join("/")}`;
+/** Validades tentadas para o endereço assinado da capa, da mais longa para a mais curta. */
+const VALIDADES_DA_CAPA_S = [365, 30, 7].map((dias) => dias * 24 * 60 * 60);
+
+/**
+ * Endereço que abre a capa sem login. Sem ele (arquivo apagado, Storage fora
+ * do ar) volta `null`: o e-mail sai sem imagem e o WhatsApp com a capa padrão.
+ */
+async function enderecoDaCapa(admin: DB, caminho: string | null): Promise<string | null> {
+  if (!caminho) return null;
+  if (/^https?:\/\//i.test(caminho)) return caminho;
+  for (const validade of VALIDADES_DA_CAPA_S) {
+    try {
+      const { data, error } = await admin.storage.from(BUCKET).createSignedUrl(caminho, validade);
+      if (!error && data?.signedUrl) return data.signedUrl;
+      console.error(`[publicar-novidade] capa ${caminho} não assinada (${validade}s): ${error?.message ?? "sem endereço"}`);
+    } catch (e) {
+      console.error(`[publicar-novidade] capa ${caminho} não assinada (${validade}s): ${(e as Error).message}`);
+    }
+  }
+  return null;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -136,14 +159,14 @@ interface Mensagem {
   temVideo: boolean;
 }
 
-function montarMensagem(n: Novidade): Mensagem {
+async function montarMensagem(admin: DB, n: Novidade): Promise<Mensagem> {
   const corpo = umaLinha((n.corpo ?? "").replace(/\*\*/g, "").replace(/^#+\s*/gm, ""));
   return {
     titulo: umaLinha(n.titulo),
     resumo: umaLinha(n.resumo) || cortar(corpo, 240) || "Abra o portal para ver.",
     categoria: CATEGORIAS[n.categoria] ?? "Novidade",
     link: `${PORTAL}/novidades/${n.id}`,
-    capaUrl: n.capa ? urlPublica(n.capa) : null,
+    capaUrl: await enderecoDaCapa(admin, n.capa),
     temVideo: (n.midias ?? []).some((m) => m?.tipo === "video"),
   };
 }
@@ -271,11 +294,10 @@ async function gravar(admin: DB, linha: Linha, r: Resultado) {
 }
 
 async function processarFila(admin: DB, novidade: Novidade, fila: Linha[], modeloWhats: string) {
-  const m = montarMensagem(novidade);
   const emails = fila.filter((l) => l.canal === "email" && l.destino);
   const whats = fila.filter((l) => l.canal === "whatsapp" && l.destino);
 
-  const filaDeEmail = async () => {
+  const filaDeEmail = async (m: Mensagem) => {
     if (emails.length === 0) return;
     const chave = Deno.env.get("RESEND_API_KEY");
     if (!chave) {
@@ -290,7 +312,7 @@ async function processarFila(admin: DB, novidade: Novidade, fila: Linha[], model
     }
   };
 
-  const filaDeWhatsapp = async () => {
+  const filaDeWhatsapp = async (m: Mensagem) => {
     for (const l of whats) {
       await gravar(admin, l, await mandarWhatsapp(modeloWhats, l.destino!, l.owner_nome, m));
       await pausa(250);
@@ -298,7 +320,9 @@ async function processarFila(admin: DB, novidade: Novidade, fila: Linha[], model
   };
 
   try {
-    await Promise.all([filaDeEmail(), filaDeWhatsapp()]);
+    // dentro do try: aconteça o que acontecer, a trava é solta no fim
+    const m = await montarMensagem(admin, novidade);
+    await Promise.all([filaDeEmail(m), filaDeWhatsapp(m)]);
   } catch (e) {
     console.error(`[publicar-novidade] envio interrompido em ${novidade.id}: ${(e as Error).message}`);
   } finally {
@@ -344,7 +368,7 @@ serve(async (req) => {
   if (acao === "teste") {
     if (!canais.email && !canais.whatsapp) return json({ error: "Escolha o e-mail, o WhatsApp ou os dois." }, 400);
     const { data: perfil } = await admin.from("profiles").select("name, email, phone").eq("id", autor!.id).maybeSingle();
-    const m = montarMensagem(novidade as Novidade);
+    const m = await montarMensagem(admin, novidade as Novidade);
     const saida: Record<string, unknown> = {};
 
     if (canais.email) {

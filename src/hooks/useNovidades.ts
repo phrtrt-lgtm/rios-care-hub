@@ -5,6 +5,7 @@ import { descreverErroDaFunction } from "@/lib/erroFunction";
 import { CHAVE_NAO_LIDAS } from "@/hooks/useNovidadesNaoLidas";
 import {
   BUCKET_NOVIDADES,
+  caminhosDasMidias,
   type CategoriaNovidade,
   type MidiaNovidade,
   type ModeloWhatsapp,
@@ -13,6 +14,7 @@ import {
   type PreferenciasDeAviso,
   type StatusNovidade,
 } from "@/lib/novidades";
+import { assinarCaminhos, versaoDosEnderecos } from "@/lib/novidadesEnderecos";
 
 /**
  * Consultas das Novidades. As tabelas e funções (`novidades_*`) ainda não
@@ -41,6 +43,8 @@ export interface FeedNovidades {
   preferencias: PreferenciasDeAviso;
   /** Pode publicar (admin ou agent) */
   editor: boolean;
+  /** Sobe quando o endereço de algum arquivo muda, para a tela redesenhar com os novos */
+  enderecos: number;
 }
 
 const arrumarMidias = (m: unknown): MidiaNovidade[] => (Array.isArray(m) ? (m as MidiaNovidade[]).filter((x) => x && x.caminho) : []);
@@ -49,11 +53,15 @@ async function buscarFeed(): Promise<FeedNovidades> {
   const { data, error } = await sem().rpc("novidades_feed");
   if (error) throw error;
   if (data?.erro) throw new Error(data.erro === "sem_acesso" ? "Esta conta não tem acesso às novidades." : "Entre de novo para ver as novidades.");
+  const posts = ((data?.posts ?? []) as Novidade[]).map((p) => ({ ...p, midias: arrumarMidias(p.midias) }));
+  // o bucket é privado: as fotos e os vídeos já saem daqui com o endereço assinado
+  await assinarCaminhos(caminhosDasMidias(posts));
   return {
-    posts: ((data?.posts ?? []) as Novidade[]).map((p) => ({ ...p, midias: arrumarMidias(p.midias) })),
+    posts,
     naoLidas: Number(data?.nao_lidas ?? 0),
     preferencias: { email: data?.preferencias?.email !== false, whatsapp: data?.preferencias?.whatsapp !== false },
     editor: data?.editor === true,
+    enderecos: versaoDosEnderecos(),
   };
 }
 
@@ -160,6 +168,8 @@ export function useSalvarPreferencias() {
 export interface PainelNovidades {
   posts: NovidadeDaEquipe[];
   proprietarios: number;
+  /** Como em `FeedNovidades.enderecos` */
+  enderecos: number;
 }
 
 export function usePainelNovidades() {
@@ -170,10 +180,9 @@ export function usePainelNovidades() {
       const { data, error } = await sem().rpc("novidades_painel");
       if (error) throw error;
       if (data?.erro) throw new Error("Só admin e atendimento publicam novidades.");
-      return {
-        posts: ((data?.posts ?? []) as NovidadeDaEquipe[]).map((p) => ({ ...p, midias: arrumarMidias(p.midias), envios: p.envios ?? {} })),
-        proprietarios: Number(data?.proprietarios ?? 0),
-      };
+      const posts = ((data?.posts ?? []) as NovidadeDaEquipe[]).map((p) => ({ ...p, midias: arrumarMidias(p.midias), envios: p.envios ?? {} }));
+      await assinarCaminhos(caminhosDasMidias(posts));
+      return { posts, proprietarios: Number(data?.proprietarios ?? 0), enderecos: versaoDosEnderecos() };
     },
   });
 }

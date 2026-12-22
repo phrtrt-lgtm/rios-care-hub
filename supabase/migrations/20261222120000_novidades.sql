@@ -7,7 +7,7 @@
 --   novidades_envios        um registro por proprietário e canal (e-mail, WhatsApp)
 --   novidades_leituras      quem leu e quem curtiu
 --   novidades_preferencias  por onde cada proprietário quer ser avisado
---   bucket `novidades`      fotos e vídeos (público por endereço, sem listagem)
+--   bucket `novidades`      fotos e vídeos (privado; leitura por endereço assinado)
 --
 -- Quem publica: admin e agent (`novidades_editor`). Quem lê: proprietário e
 -- equipe, só o que está publicado. O envio é da function `publicar-novidade`
@@ -15,6 +15,7 @@
 -- curtida e preferência entram só pelas funções abaixo.
 --
 -- Pode rodar de novo: tudo é `if not exists` / `or replace` / `on conflict`.
+-- O bucket não é criado aqui (ver a seção 7).
 
 -- ---------------------------------------------------------------------------
 -- 1. Quem pode o quê
@@ -453,24 +454,46 @@ grant execute on function public.novidades_painel() to authenticated;
 -- ---------------------------------------------------------------------------
 -- 7. Arquivos: bucket `novidades`
 -- ---------------------------------------------------------------------------
--- Público por endereço (o e-mail e o WhatsApp precisam abrir a capa sem
--- login, e o Storage atende pedido de trecho, que o iPhone exige para tocar
--- vídeo). Sem policy de leitura para anônimo: de fora ninguém lista a pasta.
+-- O bucket é PRIVADO e não é criado por esta migration: o workspace do
+-- Lovable bloqueia bucket público, e a ferramenta de migration recusa qualquer
+-- SQL que escreva na tabela de buckets do Storage. Ele é criado pela
+-- ferramenta de Storage do Lovable, com:
+--   nome `novidades` · privado · até 200 MB por arquivo
+--   tipos image/jpeg, image/png, image/webp, video/mp4, video/webm, video/quicktime
+--
+-- Leitura só por endereço assinado. O portal assina para quem pode ler a
+-- publicação (a regra abaixo); a function `publicar-novidade` assina a capa
+-- que vai no e-mail e no WhatsApp. O endereço assinado atende pedido de
+-- trecho, que o iPhone exige para tocar vídeo.
+--
+-- A pasta de cada arquivo é o id da publicação: `<id>/<arquivo>`.
 
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'novidades', 'novidades', true, 209715200,
-  array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime']
-)
-on conflict (id) do update
-  set public = excluded.public,
-      file_size_limit = excluded.file_size_limit,
-      allowed_mime_types = excluded.allowed_mime_types;
+-- Quem pode ler um arquivo: o editor, todos; o leitor (proprietário e equipe),
+-- os das publicações publicadas. Rascunho e arquivada ficam só com o editor.
+create or replace function public.novidades_pode_ver_arquivo(p_nome text, p_user uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $fn$
+  select public.novidades_editor(p_user)
+      or (
+        public.novidades_leitor(p_user)
+        and exists (
+          select 1 from public.novidades n
+          where n.status = 'publicada'
+            and n.id::text = split_part(p_nome, '/', 1)
+        )
+      )
+$fn$;
 
-drop policy if exists "Novidades: editor lista arquivos" on storage.objects;
-create policy "Novidades: editor lista arquivos" on storage.objects
+-- A regra abaixo é avaliada em toda leitura de arquivo feita por conta logada,
+-- de qualquer bucket: a permissão de executar tem que existir antes dela.
+revoke all on function public.novidades_pode_ver_arquivo(text, uuid) from public, anon;
+grant execute on function public.novidades_pode_ver_arquivo(text, uuid) to authenticated, service_role;
+
+drop policy if exists "Novidades: quem le a publicacao ve os arquivos" on storage.objects;
+create policy "Novidades: quem le a publicacao ve os arquivos" on storage.objects
   for select to authenticated
-  using (bucket_id = 'novidades' and public.novidades_editor(auth.uid()));
+  using (bucket_id = 'novidades' and public.novidades_pode_ver_arquivo(name, auth.uid()));
 
 drop policy if exists "Novidades: editor envia arquivos" on storage.objects;
 create policy "Novidades: editor envia arquivos" on storage.objects
