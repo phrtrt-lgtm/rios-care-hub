@@ -127,3 +127,6 @@ verify_jwt = true
 
 [functions.liberar-bloqueio]
 verify_jwt = true
+
+[functions.publicar-novidade]
+verify_jwt = true

@@ -3017,6 +3017,173 @@ export type Database = {
         }
         Relationships: []
       }
+      novidades: {
+        Row: {
+          autor_id: string | null
+          autor_nome: string | null
+          capa: string | null
+          categoria: string
+          corpo: string
+          created_at: string
+          envio_iniciado_em: string | null
+          fixada: boolean
+          id: string
+          midias: NonNullable<Json>
+          publicada_em: string | null
+          resumo: string
+          status: string
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          autor_nome?: string | null
+          capa?: string | null
+          categoria?: string
+          corpo?: string
+          created_at?: string
+          envio_iniciado_em?: string | null
+          fixada?: boolean
+          id?: string
+          midias?: NonNullable<Json>
+          publicada_em?: string | null
+          resumo?: string
+          status?: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          autor_id?: string | null
+          autor_nome?: string | null
+          capa?: string | null
+          categoria?: string
+          corpo?: string
+          created_at?: string
+          envio_iniciado_em?: string | null
+          fixada?: boolean
+          id?: string
+          midias?: NonNullable<Json>
+          publicada_em?: string | null
+          resumo?: string
+          status?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      novidades_envios: {
+        Row: {
+          canal: string
+          created_at: string
+          destino: string | null
+          enviado_em: string | null
+          erro: string | null
+          id: string
+          message_id: string | null
+          novidade_id: string
+          owner_id: string
+          owner_nome: string | null
+          status: string
+          tentativas: number
+        }
+        ComputedFields: never
+        Insert: {
+          canal: string
+          created_at?: string
+          destino?: string | null
+          enviado_em?: string | null
+          erro?: string | null
+          id?: string
+          message_id?: string | null
+          novidade_id: string
+          owner_id: string
+          owner_nome?: string | null
+          status?: string
+          tentativas?: number
+        }
+        Update: {
+          canal?: string
+          created_at?: string
+          destino?: string | null
+          enviado_em?: string | null
+          erro?: string | null
+          id?: string
+          message_id?: string | null
+          novidade_id?: string
+          owner_id?: string
+          owner_nome?: string | null
+          status?: string
+          tentativas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novidades_envios_novidade_id_fkey"
+            columns: ["novidade_id"]
+            isOneToOne: false
+            referencedRelation: "novidades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      novidades_leituras: {
+        Row: {
+          curtida_em: string | null
+          curtiu: boolean
+          lida_em: string
+          novidade_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          curtida_em?: string | null
+          curtiu?: boolean
+          lida_em?: string
+          novidade_id: string
+          user_id: string
+        }
+        Update: {
+          curtida_em?: string | null
+          curtiu?: boolean
+          lida_em?: string
+          novidade_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novidades_leituras_novidade_id_fkey"
+            columns: ["novidade_id"]
+            isOneToOne: false
+            referencedRelation: "novidades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      novidades_preferencias: {
+        Row: {
+          email: boolean
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+          whatsapp: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          email?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+          whatsapp?: boolean
+        }
+        Update: {
+          email?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+          whatsapp?: boolean
+        }
+        Relationships: []
+      }
       owner_credit_applications: {
         Row: {
           amount_applied_cents: number
@@ -5313,6 +5480,35 @@ export type Database = {
           property_id: string
           visita_em: string
         }[]
+      }
+      novidade_curtir: {
+        Args: { p_curtir?: boolean; p_id: string }
+        Returns: number
+      }
+      novidades_destinatarios: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          nome: string
+          owner_id: string
+          quer_email: boolean
+          quer_whatsapp: boolean
+          telefone: string
+        }[]
+      }
+      novidades_editor: { Args: { p_user: string }; Returns: boolean }
+      novidades_feed: { Args: { p_limite?: number }; Returns: Json }
+      novidades_leitor: { Args: { p_user: string }; Returns: boolean }
+      novidades_marcar_lidas: { Args: { p_ids: string[] }; Returns: number }
+      novidades_nao_lidas: { Args: Record<PropertyKey, never>; Returns: Json }
+      novidades_painel: { Args: Record<PropertyKey, never>; Returns: Json }
+      novidades_pode_ver_arquivo: {
+        Args: { p_nome: string; p_user: string }
+        Returns: boolean
+      }
+      novidades_salvar_preferencias: {
+        Args: { p_email: boolean; p_user_id?: string; p_whatsapp: boolean }
+        Returns: Json
       }
       proprietarios_para_lembrete_atraso: {
         Args: { p_limite?: number }

@@ -29,6 +29,13 @@
       "when": 1794682487333,
       "tag": "0003_restrict_sync_log_and_charge_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797977312483,
+      "tag": "0004_novidades",
+      "breakpoints": true
     }
   ]
 }
