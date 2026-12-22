@@ -5320,6 +5320,10 @@ export type Database = {
           owner_id: string
         }[]
       }
+      relatorio_anual: {
+        Args: { p_ano?: number; p_owner_id?: string; p_property_id?: string }
+        Returns: Json
+      }
       reservas_unificadas: {
         Args: Record<PropertyKey, never>
         Returns: {
