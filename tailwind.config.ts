@@ -171,6 +171,19 @@ export default {
           "0%, 100%": { transform: "rotate(-3deg)" },
           "50%": { transform: "rotate(3deg)" },
         },
+        // cartões das Novidades soltos no ar: quanto sobe e quanto balança vêm de --sobe e --balanco
+        "soltar-cartao": {
+          "0%": { opacity: "0", transform: "translate3d(var(--de-x, 0), var(--de-y, 0), 0) scale(0.25) rotate(var(--de-giro, 0deg))" },
+          "100%": { opacity: "1", transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" },
+        },
+        "flutuar-cartao": {
+          "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(0deg)" },
+          "50%": { transform: "translate3d(0, var(--sobe, -7px), 0) rotate(var(--balanco, 1deg))" },
+        },
+        respirar: {
+          "0%, 100%": { transform: "scale(1, 1)" },
+          "50%": { transform: "scale(1.004, 1.012)" },
+        },
       },
       animation: {
         "crescer-barra": "crescer-barra 0.55s cubic-bezier(0.22, 1, 0.36, 1) both",
@@ -195,6 +208,9 @@ export default {
         "card-hover": "card-hover 0.2s ease-out forwards",
         "pop-in": "pop-in 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards",
         "wiggle": "wiggle 0.3s ease-in-out",
+        "soltar-cartao": "soltar-cartao 0.85s cubic-bezier(0.34, 1.45, 0.64, 1) both",
+        "flutuar-cartao": "flutuar-cartao 6s ease-in-out infinite",
+        respirar: "respirar 4.6s ease-in-out infinite",
       },
     },
   },
